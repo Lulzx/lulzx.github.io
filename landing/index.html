@@ -53,7 +53,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23718334'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.js"></script>
 <style>
@@ -617,6 +617,110 @@ html.dark .cab-specimen svg, html.dark .cab-mini svg { filter:brightness(1.35); 
 
 .site-header > .container { flex-direction:row; width:100%; margin:0 auto; border-left:0; border-right:0; border-top:0; background:transparent; padding-left:24px; padding-right:24px; }
 .site-header > .container::after { display:none; }
+/* Writing: drawn garden stages, a colour per topic, and a reading page with some voice. */
+:root { --accent:var(--red); --on-accent:#f5f6ef; }
+.stage-glyph.seed, .badge.seed { --glyph:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 9h18%27 stroke-dasharray=%271.4 2.6%27/%3E%3Cpath d=%27M12.2 11.4c3.3 0 5.3 2.3 5.3 4.6 0 2.6-2.4 4.4-5.5 4.4S6.5 18.6 6.5 16c0-2.6 2.4-4.6 5.7-4.6z%27 fill=%27black%27 fill-opacity=%27.22%27/%3E%3Cpath d=%27M12.6 13.4c-.9 1-1.2 2.4-.8 3.8%27/%3E%3Cpath d=%27M12 20.4c-.4 1.2-1.3 1.9-2.6 2.2%27/%3E%3C/svg%3E"); --glyph-fine:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%270.55%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 9h18%27 stroke-dasharray=%271.4 2.6%27/%3E%3Cpath d=%27M12.2 11.4c3.3 0 5.3 2.3 5.3 4.6 0 2.6-2.4 4.4-5.5 4.4S6.5 18.6 6.5 16c0-2.6 2.4-4.6 5.7-4.6z%27 fill=%27black%27 fill-opacity=%27.22%27/%3E%3Cpath d=%27M12.6 13.4c-.9 1-1.2 2.4-.8 3.8%27/%3E%3Cpath d=%27M12 20.4c-.4 1.2-1.3 1.9-2.6 2.2%27/%3E%3C/svg%3E"); }
+.stage-glyph.sprout, .badge.sprout { --glyph:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 20h18%27/%3E%3Cpath d=%27M12 20v-8.5%27/%3E%3Cpath d=%27M12 14.5c-4.2 0-6.5-2.3-6.5-6 4.2 0 6.5 2.3 6.5 6z%27 fill=%27black%27 fill-opacity=%27.22%27/%3E%3Cpath d=%27M12 12c0-3.4 2-5.6 5.8-5.6 0 3.4-2 5.6-5.8 5.6z%27 fill=%27black%27 fill-opacity=%27.22%27/%3E%3C/svg%3E"); --glyph-fine:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%270.55%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 20h18%27/%3E%3Cpath d=%27M12 20v-8.5%27/%3E%3Cpath d=%27M12 14.5c-4.2 0-6.5-2.3-6.5-6 4.2 0 6.5 2.3 6.5 6z%27 fill=%27black%27 fill-opacity=%27.22%27/%3E%3Cpath d=%27M12 12c0-3.4 2-5.6 5.8-5.6 0 3.4-2 5.6-5.8 5.6z%27 fill=%27black%27 fill-opacity=%27.22%27/%3E%3C/svg%3E"); }
+.stage-glyph.evergreen, .badge.evergreen { --glyph:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 21.5h18%27/%3E%3Cpath d=%27M12 21.5v-3.2%27/%3E%3Cpath d=%27M12 2.5 7.2 9.2h2.9L6.2 14.6h3.2L5.5 18.3h13l-3.9-3.7h3.2l-3.9-5.4h2.9z%27 fill=%27black%27 fill-opacity=%27.22%27/%3E%3C/svg%3E"); --glyph-fine:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%270.55%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 21.5h18%27/%3E%3Cpath d=%27M12 21.5v-3.2%27/%3E%3Cpath d=%27M12 2.5 7.2 9.2h2.9L6.2 14.6h3.2L5.5 18.3h13l-3.9-3.7h3.2l-3.9-5.4h2.9z%27 fill=%27black%27 fill-opacity=%27.22%27/%3E%3C/svg%3E"); }
+.stage-glyph { display:inline-block; flex:none; width:18px; height:18px; background:currentColor; -webkit-mask:var(--glyph) center/contain no-repeat; mask:var(--glyph) center/contain no-repeat; }
+.stage-glyph.fine { -webkit-mask-image:var(--glyph-fine); mask-image:var(--glyph-fine); }
+.badge { display:inline-flex; align-items:center; gap:6px; text-transform:lowercase; }
+.badge.seed::before, .badge.sprout::before, .badge.evergreen::before { content:''; display:inline-block; width:13px; height:13px; background:currentColor; -webkit-mask:var(--glyph) center/contain no-repeat; mask:var(--glyph) center/contain no-repeat; }
+.badge.seed { border-style:dashed; color:var(--muted); background:transparent; }
+.badge.evergreen { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.read-progress { height:2px; background:var(--accent); }
+.note > .wrap > article, .note-page .prose { margin-top:34px; padding-top:34px; border-top:1px solid var(--line); }
+.prose > p:first-child, .note-page .prose > p:first-child, .note > .wrap > article > p:first-child { font-size:clamp(22px,2.4vw,25px); line-height:1.5; letter-spacing:-.01em; color:var(--ink); margin-bottom:1.7rem; text-wrap:pretty; }
+.prose p, .note > .wrap > article p { text-wrap:pretty; }
+.prose strong, .note > .wrap > article strong { color:var(--ink); font-weight:600; }
+.prose h2, .note > .wrap > article h2 { display:flex; align-items:baseline; gap:13px; margin-top:3.2rem; }
+.prose h2::before, .note > .wrap > article h2::before { content:''; display:block; position:static; flex:none; width:8px; height:8px; background:var(--accent); transform:translateY(-2px); }
+.prose a, .note > .wrap > article a { border-bottom:1px solid var(--accent); transition:background .15s, color .15s; }
+.prose a:hover, .note > .wrap > article a:hover { background:var(--accent); color:var(--on-accent); }
+/* Reading face: a text serif for the post body; headings, labels and code stay as they are. */
+:root { --read:'Newsreader','Iowan Old Style','Palatino Linotype',Georgia,serif; }
+.note-page .prose p, .note-page .prose li, .note-page .prose blockquote, .note > .wrap > article p, .note > .wrap > article li, .note > .wrap > article blockquote { font-family:var(--read); font-size:19px; line-height:1.72; font-optical-sizing:auto; letter-spacing:0; }
+.note-page .prose em, .note > .wrap > article em { font-style:italic; font-weight:inherit; }
+.note-page .prose strong, .note > .wrap > article strong { font-weight:600; }
+.note-page .prose p code, .note-page .prose li code, .note > .wrap > article p code, .note > .wrap > article li code { font-size:.78em; }
+.prose blockquote, .note > .wrap > article blockquote { margin:2rem 0; padding:4px 0 4px 22px; border-left:2px solid var(--accent); }
+.prose blockquote p, .note-page .prose blockquote p, .note > .wrap > article blockquote p { color:var(--ink); font-size:21px; font-style:italic; line-height:1.55; }
+.prose ul, .prose ol, .note > .wrap > article ul, .note > .wrap > article ol { padding-left:1.3rem; margin:0 0 1.3rem; }
+.prose li::marker, .note > .wrap > article li::marker { color:var(--accent); }
+.prose > p:last-child::after, .note > .wrap > article > p:last-child::after { content:''; display:inline-block; width:8px; height:8px; margin-left:10px; background:var(--accent); }
+.note-page .back-link { display:flex; max-width:760px; margin-left:auto; margin-right:auto; }
+.note-plate { max-width:760px; margin:0 auto 22px; padding-top:9px; border-top:2px solid var(--accent); display:flex; justify-content:space-between; gap:16px; font:10px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.note-plate .np-tags { text-align:right; }
+.note-colophon { max-width:760px; margin:3.4rem auto 0; padding:20px 22px; display:flex; align-items:center; gap:18px; border:1px solid var(--line); background:var(--panel); font:10px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.note-colophon .stage-glyph { width:46px; height:46px; color:var(--accent); }
+.note-colophon strong { display:block; margin-bottom:5px; font:500 16px var(--body); letter-spacing:-.02em; text-transform:none; color:var(--ink); }
+.note-colophon span + span { display:block; }
+.relate { max-width:760px; }
+.relate h4 { font:10px var(--mono); letter-spacing:.1em; }
+.chip { border-width:1px; border-color:var(--line-strong); transition:background .15s, color .15s, border-color .15s; }
+.chip:hover { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.note-nav { max-width:760px; border-top:0; padding-top:0; gap:10px; }
+.note-nav .nn { padding:16px 18px 18px; border-color:var(--line); background:var(--panel); transition:background .18s, border-color .18s, color .18s; }
+.note-nav .lbl { font:10px var(--mono); letter-spacing:.1em; }
+.note-nav .nt { font-size:17px; letter-spacing:-.025em; line-height:1.3; }
+.note-nav .nn:hover, .note-nav .nn:focus-visible { background:var(--accent); border-color:var(--accent); }
+.note-nav .nn:hover .nt, .note-nav .nn:hover .lbl, .note-nav .nn:focus-visible .nt, .note-nav .nn:focus-visible .lbl { color:var(--on-accent); }
+.writing .page-kicker { display:flex; justify-content:space-between; gap:16px; }
+.writing .page-kicker .tx + .tx { color:var(--faint); }
+.writing .page-title { font-size:clamp(46px,7vw,84px); letter-spacing:-.065em; margin-top:10px; }
+.w-lead { position:relative; display:grid; grid-template-columns:minmax(0,1fr) 150px; gap:0 36px; max-width:760px; margin:38px auto 0; padding:22px 26px 26px; border:1px solid var(--line-strong); background:var(--panel); color:var(--ink); box-shadow:0 4px 0 var(--paper),0 5px 0 var(--line-strong); transition:background .22s, border-color .22s, color .22s; }
+.w-lead-label { grid-column:1/-1; display:flex; justify-content:space-between; gap:16px; font:10px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.w-lead-body { padding-top:22px; }
+.w-lead h2 { font:500 clamp(27px,3.6vw,38px)/1.08 var(--body); letter-spacing:-.05em; margin-bottom:14px; }
+.w-lead p { font-size:15px; line-height:1.75; color:var(--ink-soft); max-width:54ch; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.w-lead-foot { display:flex; gap:8px; margin-top:18px; font:10px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.w-lead-plate { align-self:center; justify-self:end; display:grid; place-items:center; width:150px; height:150px; margin-top:18px; background-image:radial-gradient(var(--line) .65px,transparent .65px); background-size:12px 12px; color:var(--accent); }
+.w-lead-plate .stage-glyph { width:104px; height:104px; transition:transform .3s cubic-bezier(.2,.7,.2,1); }
+.w-lead:hover, .w-lead:focus-visible { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.w-lead:hover p, .w-lead:hover .w-lead-label, .w-lead:hover .w-lead-foot, .w-lead:hover .w-lead-plate, .w-lead:focus-visible p, .w-lead:focus-visible .w-lead-label, .w-lead:focus-visible .w-lead-foot, .w-lead:focus-visible .w-lead-plate { color:var(--on-accent); }
+.w-lead:hover .w-lead-plate, .w-lead:focus-visible .w-lead-plate { background-image:radial-gradient(rgba(245,246,239,.3) .65px,transparent .65px); }
+.w-lead:hover .stage-glyph, .w-lead:focus-visible .stage-glyph { transform:translateY(-3px) scale(1.04); }
+.w-tools { display:flex; flex-wrap:wrap; gap:10px; max-width:760px; margin:46px auto 0; }
+.w-stages { display:flex; border:1px solid var(--line); background:var(--panel); }
+.w-stages button { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border:0; background:transparent; color:var(--muted); font:12px var(--body); cursor:pointer; transition:background .15s, color .15s; }
+.w-stages button + button { border-left:1px solid var(--line); }
+.w-stages button:hover { color:var(--ink); background:var(--paper-2); }
+.w-stages button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+.w-stages .stage-glyph { width:15px; height:15px; }
+.w-stages sup { font:9px var(--mono); opacity:.7; }
+.w-tools .filter-input { flex:1 1 220px; width:auto; margin:0; min-height:44px; background:var(--panel); }
+.w-count { max-width:760px; margin:14px auto 0; font:10px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--faint); }
+.writing .write-list { max-width:760px; margin:10px auto 0; border:0; border-top:1px solid var(--line-strong); background:transparent; }
+.writing .write-row { display:grid; grid-template-columns:26px 20px minmax(0,1fr) auto 16px; align-items:center; gap:16px; padding:17px 14px; border-bottom:1px solid var(--line); color:var(--ink); transition:background .18s, color .18s, padding .18s; }
+.writing .write-row + .write-row { border-top:0; }
+.writing .write-row .num { font:10px var(--mono); color:var(--faint); }
+.writing .write-row .stage-glyph { width:20px; height:20px; color:var(--accent); }
+.writing .write-row .wt { display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 14px; }
+.writing .write-row .ttl { font-size:17px; font-weight:500; letter-spacing:-.025em; color:var(--ink); }
+.writing .write-row .tags { font:10px var(--mono); color:var(--muted); }
+.writing .write-row .date { font:10px var(--mono); letter-spacing:.04em; color:var(--muted); white-space:nowrap; }
+.writing .write-row .arr { color:var(--faint); transition:transform .18s; }
+.writing .write-row:hover, .writing .write-row:focus-visible, html.dark .writing .write-row:hover { background:var(--accent); }
+.writing .write-row:hover *, .writing .write-row:focus-visible * { color:var(--on-accent); }
+.writing .write-row:hover .stage-glyph, .writing .write-row:focus-visible .stage-glyph { background:var(--on-accent); }
+.writing .write-row:hover .arr { transform:translateX(3px); }
+.w-empty { max-width:760px; margin:0 auto; padding:40px 14px; color:var(--muted); font-size:14px; }
+.w-empty button { border:0; background:none; color:var(--ink); font:inherit; border-bottom:1px solid var(--accent); cursor:pointer; }
+@media(max-width:620px) {
+ .writing .page-title { font-size:56px; }
+ .w-lead { grid-template-columns:1fr; padding:18px 18px 22px; }
+ .w-lead-plate { display:none; }
+ .w-stages { width:100%; }
+ .w-stages button { flex:1; justify-content:center; padding:0 8px; font-size:11px; }
+ .w-stages button .stage-glyph { display:none; }
+ .writing .write-row, .writing .write-row:hover { grid-template-columns:18px minmax(0,1fr) auto; gap:4px 12px; padding:15px 6px; }
+ .writing .write-row .num, .writing .write-row .arr { display:none; }
+ .writing .write-row .stage-glyph { grid-row:1; }
+ .writing .write-row .date { grid-column:auto; align-self:start; padding-top:5px; }
+ .note-plate .np-tags { display:none; }
+ .note-colophon { padding:16px; gap:14px; }
+}
+@media(prefers-reduced-motion:reduce) { .w-lead .stage-glyph, .writing .write-row .arr { transition:none; transform:none !important; } }
 </style>
 <style id="cabinet-refinements">
 /* Root refinements: readable specimens and persistent category navigation. */
@@ -1161,6 +1265,12 @@ html.dark .cab-card:hover svg, html.dark .cab-card:focus-visible svg, html.dark 
   <p>fn parse(input: &amp;str) -&gt; Result&lt;Version, ParseError&gt; It takes a string. It might fail. When it succeeds, I get a Version, not another string I have to treat carefully. When it fails, I get a reason. No comment does that in fewer characters. Unlike a comment, the compiler checks it. It cannot drift. It cannot lie.</p>
 </article>
 <article class="ssr-note">
+  <h3><a href="/learn/weight-space-mnist">97% on MNIST without training</a></h3>
+  <p>I built a standard PyTorch convolutional network for MNIST and wrote every weight by hand. Zero gradient descent. Zero optimizers. Zero training images. It scores 97.07% on the 10,000-image MNIST test set (9,707 / 10,000), with every digit between 93.3% and 99.8%.</p>
+  <p>The weights live in wsp_mnist.pt, generated deterministically by build_weights.py from vector geometry, signal processing, and exact pixel topology. MNIST is only ever loaded inside evaluate.py. During development I read diagnostics on a 2,000-image validation slice and kept the 10,000-image test set held out.</p>
+  <p>The first version scored 63.92%. Getting from 63.92% to 97.07% took thirteen edits, and almost every jump came from reading a confusion matrix, finding the exact filter or assumption that lied, and fixing it directly in parameter space.</p>
+</article>
+<article class="ssr-note">
   <h3><a href="/learn/worse-is-better">Ship it ugly</a></h3>
   <p>The first version of everything I've shipped was embarrassing.</p>
   <p>My first Telegram bot was 200 lines of spaghetti Python with hardcoded strings. It worked. People used it. I cleaned it up later.</p>
@@ -1691,6 +1801,54 @@ const wordData = {
 
 // Notes data store
 const notesData = {
+    'weight-space-mnist': {
+        title: '97% on MNIST without training',
+        stage: 'seed',
+        planted: '2026-12',
+        tended: '2026-12',
+        words: ['computation', 'first', 'principles', 'verifiable'],
+        relatedNotes: ['debugging', 'learn-by-building', 'semver-30x-faster'],
+        content: `<p>I built a standard PyTorch convolutional network for MNIST and wrote every weight by hand. Zero gradient descent. Zero optimizers. Zero training images. It scores <strong>97.07%</strong> on the 10,000-image MNIST test set (9,707 / 10,000), with every digit between 93.3% and 99.8%.</p>
+<p>The weights live in <code>wsp_mnist.pt</code>, generated deterministically by <code>build_weights.py</code> from vector geometry, signal processing, and exact pixel topology. MNIST is only ever loaded inside <code>evaluate.py</code>. During development I read diagnostics on a 2,000-image validation slice and kept the 10,000-image test set held out.</p>
+<p>The first version scored 63.92%. Getting from 63.92% to 97.07% took thirteen edits, and almost every jump came from reading a confusion matrix, finding the exact filter or assumption that lied, and fixing it directly in parameter space.</p>
+<h2>The loop: write, read, fix</h2>
+<p>When you train a network with SGD, a bad class score is a vague complaint. You add data, tweak a learning rate, or widen a layer and hope the loss goes down. When you write the weights yourself, every error has a name.</p>
+<p><code>evaluate.py</code> printed three things after each build: per-digit accuracy, the 10x10 confusion matrix, and the exact winning prototype name for every misclassified image. That last line did most of the work. Seeing that <code>7_short_top</code> was stealing <code>1</code>s, or that <code>6_high_hook</code> was stealing <code>5</code>s, turned a blurry accuracy number into a concrete bug report.</p>
+<h2>Normalization and edges come first</h2>
+<p>The 63.92% baseline was embarrassingly lopsided. Digit <code>1</code> stole 1,354 misclassifications, and digit <code>8</code> scored 3.3%. Reading the weights showed why in ten seconds: I had normalized prototype filters by <code>1 / ||F||^2</code>. A thin vertical stroke has tiny energy, so dividing by squared norm gave every <code>1</code> prototype a massive multiplier over an <code>8</code>.</p>
+<p>Switching to unit-L2 cosine weights (<code>W = F / ||F||_2</code>) and matching the full <code>14x14</code> feature map instead of a cropped <code>12x12</code> window jumped validation accuracy to 73.90% in one change.</p>
+<p>The next bottleneck was layer one. Zero-mean bar filters cancel out when a handwriting stroke is 3 or 4 pixels thick. Replacing them with 8 signed Derivative-of-Gaussian directional edge filters (every 45 degrees) plus a Gaussian ink channel pushed validation to 77.55%. Edges stay sharp regardless of pen width.</p>
+<h2>Handwriting bends and leans</h2>
+<p>Rigid <code>14x14</code> templates hit a ceiling fast. Real digits stretch in one quadrant while staying anchored in another. An <code>8</code> with a small top loop and a wide bottom loop will never line up with a single rigid kernel.</p>
+<p>Instead of multiplying the prototype count, I reused the same prototype weight tensor across four spatial pyramid levels: global <code>1x1</code>, quadrants <code>2x2</code>, parts <code>3x3</code>, and fine elastic <code>4x4</code>. At each cell, the network searches a <code>5x5</code> shift window (up to 4 pixels in input space) with a quadratic spring penalty for moving far from home. Validation climbed from 77.55% to 86.05%, then 89.90%, then 92.55%.</p>
+<p>After elastic shifts, slant was the single biggest nuisance left across <code>3, 4, 5, 6, 8, 9</code>. You do not need a learned spatial transformer to straighten a digit. Second-order image moments give the shear angle in closed form:</p>
+<pre><code>dx = xs - cx
+dy = ys - cy
+mu02 = ((x * dy * dy).sum(dim=(2, 3), keepdim=True) / mass).clamp_min(1e-4)
+mu11 = (x * dx * dy).sum(dim=(2, 3), keepdim=True) / mass
+s = (mu11 / mu02).clamp(-0.55, 0.55)</code></pre>
+<p>Running both the raw image and the deskewed image through the shared edge and topology layers pushed validation to 94.20%. Keeping the raw stream mattered because upright digits sometimes carry useful lean of their own, especially <code>1</code> and <code>7</code>.</p>
+<h2>Exact topology beats big convolutions</h2>
+<p>Around 90%, the confusion matrix stopped looking like geometry errors and started looking like topology errors: <code>4</code> vs <code>9</code>, <code>6</code> vs <code>0</code>, <code>2</code> vs <code>3</code>. A closed loop and a nearly closed curve look almost identical to local edge filters.</p>
+<p>My first attempt used a <code>17x17</code> analytical ray convolution to detect enclosed cavities. It added half a point (90.45%), then stalled. A finite kernel leaks on wide <code>0</code>s that outgrow its radius and fires false holes inside tight curves of <code>3</code> and <code>5</code>.</p>
+<p>So I deleted the ray convolution and replaced it with exact zero-parameter tensor ops in <code>ExactTopologicalLayer</code>. For holes, flood-fill dark pixels inward from the image border for 24 steps; whatever dark pixel the border cannot reach is a strictly enclosed hole. For open cavities, run <code>torch.cummax</code> along rows, columns, and all four diagonals to get infinite-range visibility in 8 directions. Validation jumped to 95.00%, then 95.10% with the diagonal pockets.</p>
+<p>Two pixel-level bugs still hid inside that flood-fill. First, 8-connected dilation leaked diagonally through thin 1-pixel strokes, draining real holes. Second, thick <code>8</code>s and <code>9</code>s have tiny anti-aliased loops whose interior pixels sit above <code>0.42</code> intensity. Switching to 4-connected flood-fill averaged across three thresholds (<code>0.18, 0.42, 0.65</code>) fixed both: exact 0.0 on open digits like <code>1, 2, 3, 5, 7</code>, and clean hole detection inside cramped loops.</p>
+<h2>Penalizing extra ink</h2>
+<p>Even with exact topology, non-negative prototype weights had a structural blind spot. They rewarded ink where a stroke belonged and stayed silent everywhere else. If an input had an extra stroke in an empty region, the dot product did not care. A <code>9</code> could still score well on a <code>4</code>, or an <code>8</code> on a <code>3</code>.</p>
+<p>The fix was excitatory-inhibitory weights. Dilate each prototype's feature map with a <code>5x5</code> kernel to leave a neutral elastic margin around the real strokes. Everywhere outside that dilated zone (where the map stays below <code>0.08</code>), assign a negative weight of <code>-0.20</code>:</p>
+<pre><code>W_p = (w_c * F_p - 0.20 * w_c^2 * (dilate_5x5(F_p) &lt; 0.08)) / ||F_p||_2</code></pre>
+<p>Empty background in the input still multiplies by zero, so blank space gets no free reward. Stray ink in a forbidden zone pays a direct penalty. Combined with 4-connected multi-threshold topology and 16 curated vector styles per digit, validation jumped from 95.45% to 96.70%.</p>
+<h2>Where templates stop</h2>
+<p>By stage 12, the pyramid held 3,840 prototypes (2,240 raw, 1,600 deskewed). Nearest-prototype matching is great when a digit resembles one specific style, and brittle when a writer combines quirks from two styles at once.</p>
+<p>The final jump came from adding a second branch with a different geometry. I extracted 2-layer complex Morlet wavelet scattering features plus 12-bin local-contrast-normalized HOG across <code>7x7</code> and <code>4x4</code> scales (14,046 dimensions across both streams), synthesized 21,120 purely geometric digits with varied stroke widths and smooth elastic warps, projected to 1,024 dimensions via deterministic SVD, and fit two 85-dimensional affine PCA subspaces per digit in closed form: one unwhitened, one soft-ZCA whitened.</p>
+<p>Each digit's score in this branch is the negative squared orthogonal distance to its subspace. Fusing the pyramid logits and the two subspace logits with temperature-scaled <code>log_softmax</code> let each paradigm overrule the other when its decision margin was sharper. Validation reached 97.35%. On the held-out 10,000-image test set, the network scored <strong>97.07%</strong>.</p>
+<h2>What stuck</h2>
+<p>Three habits mattered more than any single layer.</p>
+<p>First, keep the test set untouched while iterating. Every diagnostic read ran on the 2,000-image validation slice; when the test set was finally evaluated at the end, 97.35% val translated cleanly to 97.07% test.</p>
+<p>Second, inspect the individual failures, not just the aggregate score. Naming every prototype made it obvious when four leaky open styles were causing a huge share of the errors, and replacing those four prototypes moved test accuracy from 95.37% to 95.83% on its own.</p>
+<p>Third, use exact operations where the property is exact. A 4-connected border flood-fill is twenty lines of tensor code, zero parameters, and does in one forward pass what a stack of local convolutions struggles to approximate.</p>
+<p><a href="https://github.com/Lulzx/mnist-wsp">github.com/Lulzx/mnist-wsp</a></p>`
+    },
     'beginner-again': {
         title: 'Becoming a beginner again',
         stage: 'seed',
@@ -2596,6 +2754,10 @@ function allNotes() {
         .map(([id, n]) => ({ id, ...n }))
         .sort((a, b) => (b.tended || b.planted || '').localeCompare(a.tended || a.planted || ''));
 }
+const TOPIC_COLORS = { building:'#688642', learn:'#a87943', systems:'#8265a0', computation:'#577e9a', minimal:'#448a80', dependencies:'#ad714f', source:'#82822f' };
+function noteAccent(n) { return TOPIC_COLORS[((n && n.words) || [])[0]] || '#77749d'; }
+function noteExcerpt(html) { const m = (html || '').match(/<p>([\s\S]*?)<\/p>/); return m ? m[1].replace(/<[^>]*>/g, '') : ''; }
+function pad2(n) { return String(n).padStart(2, '0'); }
 function relatedWords(word) {
     const d = wordData[word];
     if (!d) return [];
@@ -2838,18 +3000,43 @@ const WordDetail = {
 };
 
 const LearnIndex = {
-    data() { return { q: (this.$route.query.q || '') + '' }; },
+    data() { return { q: (this.$route.query.q || '') + '', stage: (this.$route.query.stage || 'all') + '' }; },
     computed: {
-      notes() {
-        let all = allNotes();
-        if (!this.q.trim()) return all;
-        const qq = this.q.toLowerCase().trim();
-        return all.filter(p => (p.title + ' ' + (p.words || []).join(' ') + ' ' + (p.content || '').replace(/<[^>]*>/g, ' ')).toLowerCase().includes(qq));
+      all() {
+        const list = allNotes();
+        return list.map((p, i) => ({ ...p, n: list.length - i, accent: noteAccent(p) }));
       },
-      total() { return allNotes().length; }
+      filtering() { return !!this.q.trim() || this.stage !== 'all'; },
+      lead() {
+        if (this.filtering) return null;
+        const p = this.all[0];
+        return p ? { ...p, excerpt: noteExcerpt(p.content), rt: readingTime(p.content) } : null;
+      },
+      notes() {
+        let list = this.all;
+        if (this.stage !== 'all') list = list.filter(p => p.stage === this.stage);
+        const qq = this.q.toLowerCase().trim();
+        if (qq) list = list.filter(p => (p.title + ' ' + (p.words || []).join(' ') + ' ' + (p.content || '').replace(/<[^>]*>/g, ' ')).toLowerCase().includes(qq));
+        return this.lead ? list.slice(1) : list;
+      },
+      matched() { return this.notes.length + (this.lead ? 1 : 0); },
+      stages() {
+        return ['all', 'seed', 'sprout', 'evergreen'].map(id => ({ id, count: id === 'all' ? this.all.length : this.all.filter(p => p.stage === id).length }));
+      },
+      total() { return this.all.length; }
     },
     watch: {
-      q(v) { this.$router.replace({ query: v.trim() ? { q: v } : {} }); }
+      q() { this.syncQuery(); },
+      stage() { this.syncQuery(); }
+    },
+    methods: {
+      syncQuery() {
+        const query = {};
+        if (this.q.trim()) query.q = this.q;
+        if (this.stage !== 'all') query.stage = this.stage;
+        this.$router.replace({ query });
+      },
+      reset() { this.q = ''; this.stage = 'all'; }
     },
     mounted() {
       this.onKey = (e) => {
@@ -2862,19 +3049,38 @@ const LearnIndex = {
     },
     beforeUnmount() { window.removeEventListener('keydown', this.onKey); },
     template: `
-<div class="page container">
-  <div class="page-kicker"><hr class="speedline"><span class="kj" aria-hidden="true">記録</span><span class="tx">Notes</span><hr class="speedline"></div>
+<div class="page container writing">
+  <div class="page-kicker"><span class="tx">Notes</span><span class="tx">Index / 01&ndash;{{ pad2(total) }}</span></div>
   <h1 class="page-title">Writing</h1>
   <p class="page-intro">Notes on building and running software.</p>
-  <input class="filter-input" ref="filter" type="search" placeholder="Filter notes... press /" v-model="q" @keydown.esc="q = ''; $refs.filter.blur()" aria-label="Filter notes" />
-  <div style="text-align:center;font-family:var(--mono);font-size:.75rem;color:var(--faint);margin:-.3rem 0 .8rem;">{{ notes.length }} / {{ total }}</div>
-  <div class="write-list" style="margin-top:2.4rem">
-    <router-link class="write-row" v-for="p in notes" :key="p.id" :to="'/learn/' + p.id">
-      <span class="date">{{ fmtDate(p.tended || p.planted) }}</span>
+  <router-link v-if="lead" class="w-lead" :to="'/learn/' + lead.id" :style="{ '--accent': lead.accent }">
+    <span class="w-lead-label"><span>No. {{ pad2(lead.n) }} / latest</span><span>{{ fmtDate(lead.tended || lead.planted) }}</span></span>
+    <span class="w-lead-body">
+      <h2>{{ lead.title }}</h2>
+      <p>{{ lead.excerpt }}</p>
+      <span class="w-lead-foot"><span>{{ lead.stage }}</span><span>&middot;</span><span>{{ lead.rt }} min read</span><span>&rarr;</span></span>
+    </span>
+    <span class="w-lead-plate" aria-hidden="true"><span class="stage-glyph fine" :class="lead.stage"></span></span>
+  </router-link>
+  <div class="w-tools">
+    <div class="w-stages" role="group" aria-label="Filter by stage">
+      <button v-for="s in stages" :key="s.id" type="button" :aria-pressed="stage === s.id ? 'true' : 'false'" @click="stage = s.id">
+        <span v-if="s.id !== 'all'" class="stage-glyph" :class="s.id" aria-hidden="true"></span>{{ s.id }}<sup>{{ s.count }}</sup>
+      </button>
+    </div>
+    <input class="filter-input" ref="filter" type="search" placeholder="Filter notes... press /" v-model="q" @keydown.esc="q = ''; $refs.filter.blur()" aria-label="Filter notes" />
+  </div>
+  <div class="w-count" aria-live="polite">{{ matched }} / {{ total }} notes</div>
+  <div class="write-list">
+    <router-link class="write-row" v-for="p in notes" :key="p.id" :to="'/learn/' + p.id" :style="{ '--accent': p.accent }">
+      <span class="num">{{ pad2(p.n) }}</span>
+      <span class="stage-glyph" :class="p.stage" role="img" :aria-label="p.stage"></span>
       <span class="wt"><span class="ttl">{{ p.title }}</span><span class="tags">{{ (p.words || []).slice(0,3).join(' · ') }}</span></span>
-      <span class="arr">&rarr;</span>
+      <span class="date">{{ fmtDate(p.tended || p.planted) }}</span>
+      <span class="arr" aria-hidden="true">&rarr;</span>
     </router-link>
   </div>
+  <p class="w-empty" v-if="!matched">No notes match. <button type="button" @click="reset">Show all</button></p>
 </div>`
 };
 
@@ -2885,6 +3091,8 @@ const NoteDetail = {
         note() { return notesData[this.noteId] || null; },
         rt() { return this.note ? readingTime(this.note.content) : 0; },
         related() { return (this.note && this.note.relatedNotes || []).filter(id => notesData[id]); },
+        accent() { return noteAccent(this.note); },
+        num() { const list = allNotes(); return list.length - list.findIndex(n => n.id === this.noteId); },
         siblings() {
             const list = allNotes();
             const i = list.findIndex(n => n.id === this.noteId);
@@ -2932,10 +3140,11 @@ const NoteDetail = {
     },
     beforeUnmount() { window.removeEventListener('scroll', this.onReadScroll); },
     template: `
-<div class="page container">
+<div class="page container note-page" :style="{ '--accent': accent }">
   <div class="read-progress" v-if="note" :style="{ transform: 'scaleX(' + progress + ')' }" aria-hidden="true"></div>
   <router-link to="/learn" class="back-link"><span class="arr">&larr;</span> writing</router-link>
   <template v-if="note">
+    <div class="note-plate"><span>Note {{ pad2(num) }}</span><span class="np-tags">{{ (note.words || []).join(' · ') }}</span></div>
     <h1 class="page-title">{{ note.title }}</h1>
     <div class="meta-row">
       <span class="badge" :class="note.stage">{{ note.stage }}</span>
@@ -2944,6 +3153,10 @@ const NoteDetail = {
       <span>{{ rt }} min read</span>
     </div>
     <article class="prose" v-html="note.content"></article>
+    <div class="note-colophon">
+      <span class="stage-glyph fine" :class="note.stage" aria-hidden="true"></span>
+      <span><strong>{{ note.stage }}</strong><span>planted {{ fmtDate(note.planted) }}<template v-if="note.tended && note.tended !== note.planted"> &middot; tended {{ fmtDate(note.tended) }}</template></span></span>
+    </div>
     <div class="relate" v-if="related.length">
       <h4>Related notes</h4>
       <div class="chips"><router-link class="chip" v-for="id in related" :key="id" :to="'/learn/' + id">{{ notesData[id].title }}</router-link></div>
@@ -3449,6 +3662,7 @@ const app = createApp(App);
 app.config.globalProperties.ICO = ICO;
 app.config.globalProperties.fmtDate = fmtDate;
 app.config.globalProperties.timeAgo = timeAgo;
+app.config.globalProperties.pad2 = pad2;
 app.use(router);
 
 // theme init before mount

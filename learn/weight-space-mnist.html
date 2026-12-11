@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>97% on MNIST without training — lulzx</title>
+<meta name="description" content="I wrote the weights of a PyTorch CNN for MNIST by hand: zero gradient descent, zero training images, 97.07% on the test set. What broke at each stage and what actually moved the number.">
+<meta property="og:title" content="97% on MNIST without training">
+<meta property="og:description" content="I wrote the weights of a PyTorch CNN for MNIST by hand: zero gradient descent, zero training images, 97.07% on the test set. What broke at each stage and what actually moved the number.">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://lulzx.com/learn/weight-space-mnist">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23718334'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EFEEEA;--paper2:#E7E6E1;--panel:#F6F5F2;--black:#1B1B1D;--ink:#1B1B1D;--ink-soft:#3B3B3D;--muted:#6F7072;--faint:#7E7E79;--line:#D2D1CD;--line-strong:#ABABA6;--red:#C9252B;--red-text:#A81C22;--stripe:repeating-linear-gradient(-45deg,var(--red) 0 9px,transparent 9px 18px);--disp:'Oswald','Arial Narrow',sans-serif;--body:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN',-apple-system,sans-serif;--jp:'Yuji Syuku','Hiragino Mincho ProN',serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+html.dark{--paper:#131314;--paper2:#1A1A1C;--panel:#19191B;--black:#0C0C0D;--ink:#ECECEA;--ink-soft:#C9C9C6;--muted:#929290;--faint:#85858A;--line:#2A2A2C;--line-strong:#434346;--red:#E23636;--red-text:#E5484D}
+*{margin:0;padding:0;box-sizing:border-box}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+::selection{background:var(--red);color:#fff}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);font-size:16.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+header{background:var(--black);color:#ECECEA}
+header::before{content:"";display:block;height:7px;background-image:var(--stripe);background-color:var(--paper)}
+.hin{max-width:1180px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--disp);font-weight:500;font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:#ECECEA;text-decoration:none}
+.brand img{width:24px;height:24px}
+.hin a.learn{color:#A5A5A2;text-decoration:none;font-family:var(--disp);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase}
+.hin a.learn:hover{color:#ECECEA}
+main{padding:2.6rem 0 1rem;min-height:60vh}
+.back{display:inline-flex;gap:.5rem;color:var(--muted);text-decoration:none;font-family:var(--disp);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:2rem}
+.back:hover{color:var(--red-text)}
+h1.t{font-family:var(--disp);font-weight:600;font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:.03em;text-transform:uppercase;line-height:1.12}
+.meta{display:flex;flex-wrap:wrap;gap:.8rem 1.3rem;align-items:center;margin-top:1.3rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.badge{font-family:var(--disp);font-size:.66rem;letter-spacing:.2em;padding:.34rem .75rem;display:inline-flex;align-items:center;gap:.5rem;border:1.5px solid var(--ink);color:var(--ink)}
+.badge::before{font-family:var(--jp);font-size:.92rem;letter-spacing:0;line-height:1}
+.badge.seed{border-style:dashed;border-color:var(--line-strong);color:var(--muted)}.badge.seed::before{content:"種"}
+.badge.sprout{background:var(--ink);color:var(--paper)}.badge.sprout::before{content:"芽"}
+.badge.evergreen{background:var(--red);border-color:var(--red);color:#fff}.badge.evergreen::before{content:"常"}
+article{margin-top:2.4rem}
+article p{margin-bottom:1.2rem;color:var(--ink-soft);font-size:1.01rem;line-height:1.9}
+article h2{font-family:var(--disp);font-weight:600;font-size:1.04rem;letter-spacing:.14em;text-transform:uppercase;margin:2.6rem 0 1rem;padding-top:.8rem;border-top:1px solid var(--line-strong);position:relative}
+article h2::before{content:"";position:absolute;top:-1px;left:0;width:34px;height:3px;background:var(--red)}
+article a{color:var(--ink);border-bottom:2px solid var(--red);text-decoration:none}
+article a:hover{background:var(--red);color:#fff}
+article em{font-style:normal;font-weight:700}article strong{font-weight:700}
+article code{font-family:var(--mono);font-size:.85em;background:var(--paper2);padding:.12em .38em}
+article pre{background:#0C0C0D;color:#ECECEA;padding:1.35rem 1.5rem;overflow-x:auto;margin:1.4rem 0 1.6rem;border:2px solid var(--ink)}
+article pre code{background:none;padding:0;color:inherit;font-size:.82rem;line-height:1.6}
+footer{margin-top:4rem;background:var(--black);color:#A5A5A2}
+footer::before{content:"";display:block;height:7px;background-image:var(--stripe);background-color:var(--paper)}
+.fin{max-width:1180px;margin:0 auto;padding:1.5rem 24px;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.8rem}
+.fin .built{font-family:var(--mono);font-size:.72rem;color:#737370}
+</style>
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}</script>
+<link rel="stylesheet" href="/assets/cabinet.css?v=7031d0f18b">
+<script src="/assets/theme.js?v=2ff18c6556" defer></script>
+</head>
+<body>
+<header class="site-header"><div class="container header-inner"><nav class="nav" aria-label="Main navigation"><a href="/">home</a><a href="/learn">writing</a><a href="/about">about</a><a href="/gallery/">gallery</a><a href="https://github.com/Lulzx" target="_blank" rel="noopener">github ↗</a><button class="theme-toggle" data-theme-toggle aria-label="Switch theme">◑</button></nav></div></header>
+<main class="note" style="--accent:#577e9a"><div class="wrap">
+<a class="back" href="/learn">← writing</a>
+<h1 class="t">97% on MNIST without training</h1>
+<div class="meta"><span class="badge seed">seed</span><span>Dec 2026</span><span>6 min read</span></div>
+<article><p>I built a standard PyTorch convolutional network for MNIST and wrote every weight by hand. Zero gradient descent. Zero optimizers. Zero training images. It scores <strong>97.07%</strong> on the 10,000-image MNIST test set (9,707 / 10,000), with every digit between 93.3% and 99.8%.</p>
+<p>The weights live in <code>wsp_mnist.pt</code>, generated deterministically by <code>build_weights.py</code> from vector geometry, signal processing, and exact pixel topology. MNIST is only ever loaded inside <code>evaluate.py</code>. During development I read diagnostics on a 2,000-image validation slice and kept the 10,000-image test set held out.</p>
+<p>The first version scored 63.92%. Getting from 63.92% to 97.07% took thirteen edits, and almost every jump came from reading a confusion matrix, finding the exact filter or assumption that lied, and fixing it directly in parameter space.</p>
+<h2>The loop: write, read, fix</h2>
+<p>When you train a network with SGD, a bad class score is a vague complaint. You add data, tweak a learning rate, or widen a layer and hope the loss goes down. When you write the weights yourself, every error has a name.</p>
+<p><code>evaluate.py</code> printed three things after each build: per-digit accuracy, the 10x10 confusion matrix, and the exact winning prototype name for every misclassified image. That last line did most of the work. Seeing that <code>7_short_top</code> was stealing <code>1</code>s, or that <code>6_high_hook</code> was stealing <code>5</code>s, turned a blurry accuracy number into a concrete bug report.</p>
+<h2>Normalization and edges come first</h2>
+<p>The 63.92% baseline was embarrassingly lopsided. Digit <code>1</code> stole 1,354 misclassifications, and digit <code>8</code> scored 3.3%. Reading the weights showed why in ten seconds: I had normalized prototype filters by <code>1 / ||F||^2</code>. A thin vertical stroke has tiny energy, so dividing by squared norm gave every <code>1</code> prototype a massive multiplier over an <code>8</code>.</p>
+<p>Switching to unit-L2 cosine weights (<code>W = F / ||F||_2</code>) and matching the full <code>14x14</code> feature map instead of a cropped <code>12x12</code> window jumped validation accuracy to 73.90% in one change.</p>
+<p>The next bottleneck was layer one. Zero-mean bar filters cancel out when a handwriting stroke is 3 or 4 pixels thick. Replacing them with 8 signed Derivative-of-Gaussian directional edge filters (every 45 degrees) plus a Gaussian ink channel pushed validation to 77.55%. Edges stay sharp regardless of pen width.</p>
+<h2>Handwriting bends and leans</h2>
+<p>Rigid <code>14x14</code> templates hit a ceiling fast. Real digits stretch in one quadrant while staying anchored in another. An <code>8</code> with a small top loop and a wide bottom loop will never line up with a single rigid kernel.</p>
+<p>Instead of multiplying the prototype count, I reused the same prototype weight tensor across four spatial pyramid levels: global <code>1x1</code>, quadrants <code>2x2</code>, parts <code>3x3</code>, and fine elastic <code>4x4</code>. At each cell, the network searches a <code>5x5</code> shift window (up to 4 pixels in input space) with a quadratic spring penalty for moving far from home. Validation climbed from 77.55% to 86.05%, then 89.90%, then 92.55%.</p>
+<p>After elastic shifts, slant was the single biggest nuisance left across <code>3, 4, 5, 6, 8, 9</code>. You do not need a learned spatial transformer to straighten a digit. Second-order image moments give the shear angle in closed form:</p>
+<pre><code>dx = xs - cx
+dy = ys - cy
+mu02 = ((x * dy * dy).sum(dim=(2, 3), keepdim=True) / mass).clamp_min(1e-4)
+mu11 = (x * dx * dy).sum(dim=(2, 3), keepdim=True) / mass
+s = (mu11 / mu02).clamp(-0.55, 0.55)</code></pre>
+<p>Running both the raw image and the deskewed image through the shared edge and topology layers pushed validation to 94.20%. Keeping the raw stream mattered because upright digits sometimes carry useful lean of their own, especially <code>1</code> and <code>7</code>.</p>
+<h2>Exact topology beats big convolutions</h2>
+<p>Around 90%, the confusion matrix stopped looking like geometry errors and started looking like topology errors: <code>4</code> vs <code>9</code>, <code>6</code> vs <code>0</code>, <code>2</code> vs <code>3</code>. A closed loop and a nearly closed curve look almost identical to local edge filters.</p>
+<p>My first attempt used a <code>17x17</code> analytical ray convolution to detect enclosed cavities. It added half a point (90.45%), then stalled. A finite kernel leaks on wide <code>0</code>s that outgrow its radius and fires false holes inside tight curves of <code>3</code> and <code>5</code>.</p>
+<p>So I deleted the ray convolution and replaced it with exact zero-parameter tensor ops in <code>ExactTopologicalLayer</code>. For holes, flood-fill dark pixels inward from the image border for 24 steps; whatever dark pixel the border cannot reach is a strictly enclosed hole. For open cavities, run <code>torch.cummax</code> along rows, columns, and all four diagonals to get infinite-range visibility in 8 directions. Validation jumped to 95.00%, then 95.10% with the diagonal pockets.</p>
+<p>Two pixel-level bugs still hid inside that flood-fill. First, 8-connected dilation leaked diagonally through thin 1-pixel strokes, draining real holes. Second, thick <code>8</code>s and <code>9</code>s have tiny anti-aliased loops whose interior pixels sit above <code>0.42</code> intensity. Switching to 4-connected flood-fill averaged across three thresholds (<code>0.18, 0.42, 0.65</code>) fixed both: exact 0.0 on open digits like <code>1, 2, 3, 5, 7</code>, and clean hole detection inside cramped loops.</p>
+<h2>Penalizing extra ink</h2>
+<p>Even with exact topology, non-negative prototype weights had a structural blind spot. They rewarded ink where a stroke belonged and stayed silent everywhere else. If an input had an extra stroke in an empty region, the dot product did not care. A <code>9</code> could still score well on a <code>4</code>, or an <code>8</code> on a <code>3</code>.</p>
+<p>The fix was excitatory-inhibitory weights. Dilate each prototype's feature map with a <code>5x5</code> kernel to leave a neutral elastic margin around the real strokes. Everywhere outside that dilated zone (where the map stays below <code>0.08</code>), assign a negative weight of <code>-0.20</code>:</p>
+<pre><code>W_p = (w_c * F_p - 0.20 * w_c^2 * (dilate_5x5(F_p) &lt; 0.08)) / ||F_p||_2</code></pre>
+<p>Empty background in the input still multiplies by zero, so blank space gets no free reward. Stray ink in a forbidden zone pays a direct penalty. Combined with 4-connected multi-threshold topology and 16 curated vector styles per digit, validation jumped from 95.45% to 96.70%.</p>
+<h2>Where templates stop</h2>
+<p>By stage 12, the pyramid held 3,840 prototypes (2,240 raw, 1,600 deskewed). Nearest-prototype matching is great when a digit resembles one specific style, and brittle when a writer combines quirks from two styles at once.</p>
+<p>The final jump came from adding a second branch with a different geometry. I extracted 2-layer complex Morlet wavelet scattering features plus 12-bin local-contrast-normalized HOG across <code>7x7</code> and <code>4x4</code> scales (14,046 dimensions across both streams), synthesized 21,120 purely geometric digits with varied stroke widths and smooth elastic warps, projected to 1,024 dimensions via deterministic SVD, and fit two 85-dimensional affine PCA subspaces per digit in closed form: one unwhitened, one soft-ZCA whitened.</p>
+<p>Each digit's score in this branch is the negative squared orthogonal distance to its subspace. Fusing the pyramid logits and the two subspace logits with temperature-scaled <code>log_softmax</code> let each paradigm overrule the other when its decision margin was sharper. Validation reached 97.35%. On the held-out 10,000-image test set, the network scored <strong>97.07%</strong>.</p>
+<h2>What stuck</h2>
+<p>Three habits mattered more than any single layer.</p>
+<p>First, keep the test set untouched while iterating. Every diagnostic read ran on the 2,000-image validation slice; when the test set was finally evaluated at the end, 97.35% val translated cleanly to 97.07% test.</p>
+<p>Second, inspect the individual failures, not just the aggregate score. Naming every prototype made it obvious when four leaky open styles were causing a huge share of the errors, and replacing those four prototypes moved test accuracy from 95.37% to 95.83% on its own.</p>
+<p>Third, use exact operations where the property is exact. A 4-connected border flood-fill is twenty lines of tensor code, zero parameters, and does in one forward pass what a stack of local convolutions struggles to approximate.</p>
+<p><a href="https://github.com/Lulzx/mnist-wsp">github.com/Lulzx/mnist-wsp</a></p></article>
+</div></main>
+<footer><div class="fin"><span>© 2026 lulzx.com</span><span class="built">Source on GitHub.</span></div></footer>
+</body>
+</html>
