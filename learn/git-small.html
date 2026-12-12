@@ -56,9 +56,11 @@ footer::before{content:"";display:block;height:7px;background-image:var(--stripe
 <script>try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}</script>
 <link rel="stylesheet" href="/assets/cabinet.css?v=7031d0f18b">
 <script src="/assets/theme.js?v=2ff18c6556" defer></script>
+<link rel="stylesheet" href="/assets/journal.css?v=cc38066404">
 </head>
-<body>
-<header class="site-header"><div class="container header-inner"><nav class="nav" aria-label="Main navigation"><a href="/">home</a><a href="/learn">writing</a><a href="/about">about</a><a href="/gallery/">gallery</a><a href="https://github.com/Lulzx" target="_blank" rel="noopener">github ↗</a><button class="theme-toggle" data-theme-toggle aria-label="Switch theme">◑</button></nav></div></header>
+<body class="journal" id="main">
+<nav class="trail" aria-label="Main navigation"><a href="/">lulzx</a><a href="/learn">Writing</a><a href="/gallery/">Gallery</a><a href="https://github.com/Lulzx">GitHub ↗</a><button data-theme-toggle aria-label="Switch theme">◑</button></nav>
+<div class="woods compact" aria-hidden="true"></div>
 <main class="note" style="--accent:#688642"><div class="wrap">
 <a class="back" href="/learn">← writing</a>
 <h1 class="t">Tiny commits</h1>
@@ -80,6 +82,6 @@ footer::before{content:"";display:block;height:7px;background-image:var(--stripe
 <p>I stop adding to a commit when I cannot hold the whole change in my head at once. That is usually well under 50 lines. Sometimes it is 3. A three-line commit that deletes a bad branch is a complete thought. Padding it with an unrelated tidy would only make the thought harder to find.</p>
 <p>Write the smallest commit that makes sense on its own. Then write the next one.</p></article>
 </div></main>
-<footer><div class="fin"><span>© 2026 lulzx.com</span><span class="built">Source on GitHub.</span></div></footer>
+<footer class="trail-end"><a href="/">Projects</a><a href="/learn">Writing</a><a href="/contact">Contact</a><a href="#main">Top ↑</a></footer>
 </body>
 </html>

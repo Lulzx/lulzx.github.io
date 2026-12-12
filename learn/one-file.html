@@ -56,9 +56,11 @@ footer::before{content:"";display:block;height:7px;background-image:var(--stripe
 <script>try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}</script>
 <link rel="stylesheet" href="/assets/cabinet.css?v=7031d0f18b">
 <script src="/assets/theme.js?v=2ff18c6556" defer></script>
+<link rel="stylesheet" href="/assets/journal.css?v=cc38066404">
 </head>
-<body>
-<header class="site-header"><div class="container header-inner"><nav class="nav" aria-label="Main navigation"><a href="/">home</a><a href="/learn">writing</a><a href="/about">about</a><a href="/gallery/">gallery</a><a href="https://github.com/Lulzx" target="_blank" rel="noopener">github ↗</a><button class="theme-toggle" data-theme-toggle aria-label="Switch theme">◑</button></nav></div></header>
+<body class="journal" id="main">
+<nav class="trail" aria-label="Main navigation"><a href="/">lulzx</a><a href="/learn">Writing</a><a href="/gallery/">Gallery</a><a href="https://github.com/Lulzx">GitHub ↗</a><button data-theme-toggle aria-label="Switch theme">◑</button></nav>
+<div class="woods compact" aria-hidden="true"></div>
 <main class="note" style="--accent:#448a80"><div class="wrap">
 <a class="back" href="/learn">← writing</a>
 <h1 class="t">One file is enough</h1>
@@ -77,6 +79,6 @@ footer::before{content:"";display:block;height:7px;background-image:var(--stripe
 <p>Two people in the same file will step on each other. This site is me. The conflict cost is zero. If that changes, the file can become two. Splitting later is a move. Splitting first is a guess I then have to maintain.</p>
 <p>I'll add complexity when I need it. So far I haven't needed it. The test is still the same. Open the file. Does it work. Deploy the file. Is it live. The day those two sentences need a pipeline, I will build the pipeline for that day, and I will know why it exists.</p></article>
 </div></main>
-<footer><div class="fin"><span>© 2026 lulzx.com</span><span class="built">Source on GitHub.</span></div></footer>
+<footer class="trail-end"><a href="/">Projects</a><a href="/learn">Writing</a><a href="/contact">Contact</a><a href="#main">Top ↑</a></footer>
 </body>
 </html>

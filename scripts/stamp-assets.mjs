@@ -15,12 +15,12 @@ export function assetVersion(file) {
 
 export function stampedPages() {
   const pages = [];
-  for (const dir of ['learn', 'words']) {
+  for (const dir of ['learn']) {
     for (const name of readdirSync(new URL(dir + '/', root))) {
       if (name.endsWith('.html') && name !== 'index.html') pages.push(`${dir}/${name}`);
     }
   }
-  for (const dir of ['about', 'contact', 'privacy', 'developers', 'story']) {
+  for (const dir of ['contact', 'privacy', 'developers', 'story']) {
     if (existsSync(new URL(`${dir}/index.html`, root))) pages.push(`${dir}/index.html`);
   }
   return pages;

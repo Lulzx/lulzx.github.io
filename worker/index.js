@@ -1,11 +1,10 @@
 const HTML = 'text/html';
 const MARKDOWN = 'text/markdown';
 
-const SPA_INDEX_PATHS = new Set(['/landing', '/projects', '/words']);
+const SPA_INDEX_PATHS = new Set(['/landing', '/projects']);
 const MARKDOWN_PATHS = new Map([
   ['/', '/projects.md'],
   ['/landing', '/index.md'],
-  ['/about', '/about/index.md'],
   ['/contact', '/contact/index.md'],
   ['/developers', '/developers/index.md'],
   ['/gallery', '/gallery/index.md'],
@@ -14,8 +13,6 @@ const MARKDOWN_PATHS = new Map([
   ['/learn/', '/learn/collection.md'],
   ['/privacy', '/privacy/index.md'],
   ['/projects', '/projects.md'],
-  ['/words', '/words/index.md'],
-  ['/words/', '/words/index.md'],
 ]);
 
 function parseAccept(header) {
@@ -76,7 +73,7 @@ function markdownPath(pathname) {
   const normalized = documentPath(pathname);
   if (MARKDOWN_PATHS.has(pathname)) return MARKDOWN_PATHS.get(pathname);
   if (MARKDOWN_PATHS.has(normalized)) return MARKDOWN_PATHS.get(normalized);
-  if (/^\/learn\/[a-z0-9-]+$/.test(normalized) || /^\/words\/[a-z0-9-]+$/.test(normalized)) {
+  if (/^\/learn\/[a-z0-9-]+$/.test(normalized)) {
     return `${normalized}.md`;
   }
   return null;

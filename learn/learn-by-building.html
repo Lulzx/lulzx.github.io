@@ -56,9 +56,11 @@ footer::before{content:"";display:block;height:7px;background-image:var(--stripe
 <script>try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}</script>
 <link rel="stylesheet" href="/assets/cabinet.css?v=7031d0f18b">
 <script src="/assets/theme.js?v=2ff18c6556" defer></script>
+<link rel="stylesheet" href="/assets/journal.css?v=cc38066404">
 </head>
-<body>
-<header class="site-header"><div class="container header-inner"><nav class="nav" aria-label="Main navigation"><a href="/">home</a><a href="/learn">writing</a><a href="/about">about</a><a href="/gallery/">gallery</a><a href="https://github.com/Lulzx" target="_blank" rel="noopener">github ↗</a><button class="theme-toggle" data-theme-toggle aria-label="Switch theme">◑</button></nav></div></header>
+<body class="journal" id="main">
+<nav class="trail" aria-label="Main navigation"><a href="/">lulzx</a><a href="/learn">Writing</a><a href="/gallery/">Gallery</a><a href="https://github.com/Lulzx">GitHub ↗</a><button data-theme-toggle aria-label="Switch theme">◑</button></nav>
+<div class="woods compact" aria-hidden="true"></div>
 <main class="note" style="--accent:#a87943"><div class="wrap">
 <a class="back" href="/learn">← writing</a>
 <h1 class="t">Learn by building</h1>
@@ -74,6 +76,6 @@ footer::before{content:"";display:block;height:7px;background-image:var(--stripe
 <p>I still open docs. I still skim a chapter when I am stuck. I stop when the chapter is no longer the blocker. The unused chapter evaporates. The page I needed at 1am does not. The curriculum is the next broken behavior. Build something small. Make it work. Make it better. The Tuesday night question is the syllabus. The running program is the exam.</p>
 <p>I have a graveyard of course logins and a short list of ugly tools I still use. The tools are what I kept. When I need a new skill I pick the smallest thing that would force me to touch it, and I do not leave the desk until that thing does the one job.</p></article>
 </div></main>
-<footer><div class="fin"><span>© 2026 lulzx.com</span><span class="built">Source on GitHub.</span></div></footer>
+<footer class="trail-end"><a href="/">Projects</a><a href="/learn">Writing</a><a href="/contact">Contact</a><a href="#main">Top ↑</a></footer>
 </body>
 </html>

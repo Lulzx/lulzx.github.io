@@ -56,9 +56,11 @@ footer::before{content:"";display:block;height:7px;background-image:var(--stripe
 <script>try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark');}catch(e){}</script>
 <link rel="stylesheet" href="/assets/cabinet.css?v=7031d0f18b">
 <script src="/assets/theme.js?v=2ff18c6556" defer></script>
+<link rel="stylesheet" href="/assets/journal.css?v=cc38066404">
 </head>
-<body>
-<header class="site-header"><div class="container header-inner"><nav class="nav" aria-label="Main navigation"><a href="/">home</a><a href="/learn">writing</a><a href="/about">about</a><a href="/gallery/">gallery</a><a href="https://github.com/Lulzx" target="_blank" rel="noopener">github ↗</a><button class="theme-toggle" data-theme-toggle aria-label="Switch theme">◑</button></nav></div></header>
+<body class="journal" id="main">
+<nav class="trail" aria-label="Main navigation"><a href="/">lulzx</a><a href="/learn">Writing</a><a href="/gallery/">Gallery</a><a href="https://github.com/Lulzx">GitHub ↗</a><button data-theme-toggle aria-label="Switch theme">◑</button></nav>
+<div class="woods compact" aria-hidden="true"></div>
 <main class="note" style="--accent:#8265a0"><div class="wrap">
 <a class="back" href="/learn">← writing</a>
 <h1 class="t">Loops</h1>
@@ -106,6 +108,6 @@ footer::before{content:"";display:block;height:7px;background-image:var(--stripe
 <p>This is not a new religion. It is the same ideas that make the rest of the work on this site work. External state over in-memory magic. Isolation so things can fail safely. Written rules instead of tribal knowledge. A verifier that is not the implementor. Boring tools that stay out of the way. Delete what you can. Keep the leverage and the ownership.</p>
 <p>The agents are not going to design the loops for you yet in a way you would trust for real work. You still have to do that. But once the loop exists, a lot of the prompting disappears. You stop being the pager. You become the person who writes the system that pages the agents.</p></article>
 </div></main>
-<footer><div class="fin"><span>© 2026 lulzx.com</span><span class="built">Source on GitHub.</span></div></footer>
+<footer class="trail-end"><a href="/">Projects</a><a href="/learn">Writing</a><a href="/contact">Contact</a><a href="#main">Top ↑</a></footer>
 </body>
 </html>

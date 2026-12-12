@@ -1,4 +1,4 @@
-# lulzx: software engineer building quiet systems
+# lulzx: Frontier systems researcher
 
 I build small, focused tools and systems with a bias towards clarity, performance, and control. Minimal by default. Auditable from source.
 
@@ -15,9 +15,7 @@ The site is a public working garden. Long notes record what I learned while buil
 ## Start here
 
 - [Writing](https://lulzx.com/learn): notes on systems, tools, performance, and building.
-- [Words](https://lulzx.com/words): connected concepts in the garden.
 - [Projects](https://lulzx.com/): public software and source repositories, the site root.
-- [About](https://lulzx.com/about): who lulzx is and how I work.
 - [Developer resources](https://lulzx.com/developers): machine-readable entry points and boundaries.
 - [Contact](https://lulzx.com/contact): email, Telegram, and issue-reporting guidance.
 - [Privacy](https://lulzx.com/privacy): data used to deliver the site.

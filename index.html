@@ -723,211 +723,6 @@ html.dark .cab-specimen svg, html.dark .cab-mini svg { filter:brightness(1.35); 
 @media(prefers-reduced-motion:reduce) { .w-lead .stage-glyph, .writing .write-row .arr { transition:none; transform:none !important; } }
 </style>
 <style id="cabinet-refinements">
-/* Root refinements: readable specimens and persistent category navigation. */
-.cabinet { max-width:1480px; }
-.cab-top { padding:20px 0; }
-.cab-top nav { width:100%; gap:28px; }
-.cab-top .theme-toggle { margin-left:auto; border-color:transparent; }
-.cab-top nav a { color:var(--muted); }
-.cab-top nav a:hover, .cab-top nav a.rl-active { color:var(--ink); }
-.cab-top nav a.rl-active { text-decoration:underline; text-underline-offset:6px; text-decoration-thickness:1px; }
-.cab-hero { grid-template-columns:.82fr 1.18fr; gap:5vw; padding:58px 0 56px; }
-.cab-hero h1 { font-size:clamp(88px,10.5vw,150px); letter-spacing:-.075em; margin:0 0 30px; }
-.cab-intro { max-width:22ch; font-size:clamp(24px,2.2vw,31px); line-height:1.32; letter-spacing:-.025em; text-wrap:balance; }
-.cab-sub { max-width:32ch; margin-top:23px; font-size:13px; }
-.cab-overview { position:relative; padding:20px 22px 0; border-color:var(--line-strong); box-shadow:0 3px 0 var(--paper),0 4px 0 var(--line-strong); }
-.cab-overview-head { font-size:9px; letter-spacing:.13em; padding-bottom:14px; }
-.cab-drawer { min-height:46px; grid-template-columns:75px 1fr 15px; gap:9px; }
-.cab-drawer-name { font-size:10px; }
-.cab-miniatures { min-width:0; }
-.cab-mini { position:relative; min-width:0; flex:0 0 10%; width:10%; border-radius:2px; }
-.cab-mini svg { height:43px; }
-.cab-mini:hover, .cab-mini:focus-visible { transform:translateY(-2px); background:var(--panel); outline:1px solid var(--line-strong); outline-offset:1px; }
-.cab-inspect { display:flex; align-items:center; justify-content:space-between; gap:16px; border-top:1px solid var(--line-strong); min-height:40px; margin-top:1px; color:var(--muted); font:10px var(--mono); }
-.cab-inspect-name { color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cab-inspect-category { font-size:9px; }
-.cab-index { position:sticky; top:0; z-index:10; flex-wrap:nowrap; gap:0; padding:0; background:var(--paper); overflow-x:auto; scrollbar-width:none; box-shadow:0 5px 0 var(--paper); }
-.cab-index::-webkit-scrollbar { display:none; }
-.cab-index a { position:relative; white-space:nowrap; padding:20px 21px; flex:1 0 auto; text-align:center; font-size:10px; letter-spacing:.075em; color:var(--muted); transition:color .18s,background .18s; }
-.cab-index a:first-child { padding-left:12px; }
-.cab-index a::after { content:''; position:absolute; left:15px; right:15px; bottom:0; height:2px; background:var(--red); transform:scaleX(0); transform-origin:left; transition:transform .2s; }
-.cab-index a.is-current { color:var(--ink); background:var(--panel); }
-.cab-index a.is-current::after { transform:scaleX(1); }
-.cab-index a:hover { color:var(--ink); background:var(--panel); }
-.cab-index sup { color:var(--muted); opacity:.75; font-size:8px; margin-left:7px; }
-.cab-section { padding:58px 0 8px; scroll-margin-top:72px; }
-.cab-section-head { grid-template-columns:33px 1fr auto; gap:14px; margin-bottom:23px; }
-.cab-section-head .cab-id { font-size:10px; color:var(--muted); }
-.cab-section h2 { font-size:31px; letter-spacing:-.035em; }
-.cab-section h2 .kj { font-size:19px; opacity:.65; margin-left:12px; }
-.cab-section-head p { font-size:13px; margin-top:6px; }
-.cab-section-head .cab-count { font-size:9px; letter-spacing:.06em; }
-.cab-grid { gap:12px; border:0; }
-.cab-card { position:relative; padding:16px 20px 25px; border:1px solid var(--line); scroll-margin-top:84px; transition:background .2s,border-color .2s,box-shadow .2s; }
-.cab-card:hover, .cab-card:focus-visible { border-color:var(--line-strong); background:var(--panel); box-shadow:0 3px 0 var(--paper-2); }
-.cab-card:target { border-color:var(--red); }
-.cab-plate-label { font-size:9px; letter-spacing:.055em; }
-.cab-plate-label .cab-arrow { font-size:15px; color:var(--muted); }
-.cab-specimen { position:relative; height:183px; margin:15px 0 23px; background-color:var(--paper); background-image:radial-gradient(var(--line) .65px,transparent .65px); background-size:12px 12px; border:1px solid var(--line); }
-.cab-specimen::before, .cab-specimen::after { content:''; position:absolute; width:9px; height:9px; border-color:var(--line-strong); border-style:solid; pointer-events:none; }
-.cab-specimen::before { left:-1px; top:-1px; border-width:1px 0 0 1px; }
-.cab-specimen::after { right:-1px; bottom:-1px; border-width:0 1px 1px 0; }
-.cab-specimen svg { width:240px; height:144px; max-width:85%; transition:transform .3s cubic-bezier(.2,.7,.2,1); }
-.cab-card:hover .cab-specimen svg, .cab-card:focus-visible .cab-specimen svg { transform:translateY(-2px) scale(1.045); }
-.cab-card h3 { font-size:21px; font-weight:500; letter-spacing:-.035em; line-height:1.2; margin-bottom:11px; }
-.cab-card p { font-size:13px; line-height:1.75; max-width:43ch; }
-.cab-end { padding:26px 0 32px; margin-top:60px; font-size:11px; }
-html.dark .cab-specimen { background-image:radial-gradient(var(--line) .65px,transparent .65px); }
-@media(min-width:1100px) { .cab-section-head .cab-count { align-self:end; padding-bottom:3px; } }
-@media(max-width:1050px) { .cab-hero { grid-template-columns:.7fr 1fr; gap:30px; } .cab-overview { padding:16px 15px 0; } .cab-drawer { grid-template-columns:65px 1fr 12px; gap:5px; } .cab-index a { padding:18px 17px; } }
-@media(max-width:800px) { .cab-hero { grid-template-columns:1fr; gap:34px; padding:40px 0; } .cab-hero > div:first-child { max-width:500px; } .cab-hero h1 { font-size:104px; margin-bottom:21px; } .cab-intro { max-width:27ch; } .cab-sub { max-width:40ch; margin-top:16px; } .cab-overview { padding:18px 18px 0; } .cab-drawer { grid-template-columns:76px 1fr 15px; } .cab-mini svg { height:46px; } }
-@media(max-width:650px) { .cabinet { padding:0 20px; } .cab-top { padding:16px 0; } .cab-top nav { gap:16px; flex-wrap:nowrap; font-size:11px; } .cab-top .theme-toggle { width:25px; height:25px; } .cab-hero { padding:32px 0; gap:28px; } .cab-hero h1 { font-size:96px; margin-bottom:21px; } .cab-intro { font-size:25px; max-width:24ch; } .cab-overview { padding:15px 12px 0; } .cab-drawer { grid-template-columns:62px 1fr 12px; gap:4px; min-height:41px; } .cab-mini svg { height:39px; } .cab-drawer-name { font-size:9px; } .cab-inspect { min-height:37px; font-size:9px; } .cab-index { margin:0 -20px; padding:0 10px; } .cab-index a { padding:17px 13px; font-size:9px; } .cab-index a:first-child { padding-left:10px; } .cab-section { padding-top:37px; scroll-margin-top:62px; } .cab-section-head { grid-template-columns:24px 1fr auto; gap:8px; margin-bottom:18px; } .cab-section h2 { font-size:28px; } .cab-section-head p { font-size:12px; } .cab-section-head .cab-count { font-size:8px; } .cab-grid { gap:12px; } .cab-card { padding:14px 18px 24px; } .cab-specimen { height:177px; margin:13px 0 21px; } .cab-card h3 { font-size:22px; } .cab-card p { font-size:14px; line-height:1.7; } }
-@media(max-width:370px) { .cab-top nav { gap:11px; font-size:10px; } .cab-drawer { grid-template-columns:57px 1fr 10px; gap:3px; } }
-@media(prefers-reduced-motion:reduce) { .cabinet *, .cabinet *::after { transition:none !important; } .cab-card:hover .cab-specimen svg, .cab-card:focus-visible .cab-specimen svg { transform:none; } }
-
-/* The collection itself is the opening. */
-.cab-hero { display:block; padding:32px 0 34px; }
-.cab-overview { padding:0 25px 12px; }
-.cab-overview-head { align-items:center; padding:23px 0 20px; }
-.cab-overview-head h1 { font:500 28px/1.2 var(--body); letter-spacing:-.04em; margin:0; color:var(--ink); }
-.cab-overview-head .cab-meta { color:var(--muted); font-size:9px; }
-.cab-drawer { grid-template-columns:105px minmax(0,1fr) 18px; gap:16px; padding:9px 0; min-height:106px; }
-.cab-drawer-name { font-size:12px; letter-spacing:-.015em; }
-.cab-miniatures { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:4px; align-items:start; }
-.cab-mini { width:100%; min-width:0; display:flex; flex-direction:column; align-items:center; min-height:87px; padding:3px 3px 5px; }
-.cab-mini svg { height:59px; width:100%; }
-.cab-mini-drawing { display:block; width:100%; }
-.cab-mini-name { display:block; width:100%; text-align:center; font:10px/1.3 var(--body); letter-spacing:-.015em; color:var(--muted); overflow-wrap:anywhere; }
-.cab-mini:hover .cab-mini-name, .cab-mini:focus-visible .cab-mini-name { color:var(--ink); }
-.cab-mini:hover, .cab-mini:focus-visible { transform:translateY(-2px); outline-color:var(--line); }
-.cab-drawer .cab-count { align-self:center; }
-@media(min-width:1450px) { .cab-mini svg { height:67px; } .cab-drawer { min-height:115px; } }
-@media(max-width:1050px) { .cab-drawer { grid-template-columns:85px minmax(0,1fr) 15px; gap:9px; } .cab-overview { padding:0 17px 10px; } .cab-mini-name { font-size:9px; } .cab-miniatures { gap:2px; } }
-@media(max-width:800px) { .cab-hero { padding:24px 0; } .cab-hero > div:first-child { max-width:none; } .cab-drawer { grid-template-columns:1fr auto; gap:7px; padding:12px 0; } .cab-drawer-name { grid-column:1; grid-row:1; font-size:11px; } .cab-drawer .cab-count { grid-column:2; grid-row:1; } .cab-miniatures { grid-column:1/-1; grid-row:2; display:flex; overflow-x:auto; align-items:flex-start; gap:5px; padding:3px 2px 7px; scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent; } .cab-mini { flex:0 0 76px; min-height:86px; } .cab-mini svg { height:58px; } .cab-mini-name { font-size:10px; } }
-@media(max-width:650px) { .cab-hero { padding:20px 0 24px; } .cab-overview { padding:0 12px 4px; } .cab-overview-head { padding:18px 0 15px; } .cab-overview-head h1 { font-size:25px; margin:0; } .cab-overview-head .cab-meta { font-size:8px; } .cab-drawer { min-height:0; } }
-
-/* A single surface for each project, with colour carried through the collection. */
-.cabinet { --specimen-fill:var(--paper-2); }
-.cab-top { padding:22px 0; }
-.cab-overview { background:var(--panel); border-color:var(--line-strong); padding-left:26px; padding-right:26px; box-shadow:0 4px 0 var(--paper),0 5px 0 var(--line-strong); }
-.cab-overview-head { padding:26px 0 23px; }
-.cab-overview-head h1 { font-size:33px; letter-spacing:-.045em; }
-.cab-overview-head .cab-meta { letter-spacing:.13em; }
-.cab-drawer { position:relative; padding:12px 0; min-height:113px; }
-.cab-drawer-name { display:flex; align-items:center; gap:9px; color:var(--ink); font-size:12px; }
-.cab-drawer-name::before { content:''; width:5px; height:5px; background:var(--group-color); flex:none; }
-.cab-drawer .cab-count { font-size:10px; color:var(--muted); }
-.cab-mini { padding:5px 3px 8px; transition:background .18s,color .18s,transform .18s; border-radius:0; }
-.cab-mini svg { height:65px; }
-.cab-mini-name { margin-top:3px; font-size:10px; line-height:1.35; }
-.cab-mini:hover, .cab-mini:focus-visible { background:var(--group-color); outline-color:var(--group-color); --specimen-ink:#f5f6ef; --specimen-fill:rgba(245,246,239,.14); transform:translateY(-2px); }
-.cab-mini:hover .cab-mini-name, .cab-mini:focus-visible .cab-mini-name { color:#f5f6ef; }
-.cab-index { margin-top:8px; box-shadow:0 5px 0 var(--paper); }
-.cab-index a::after { background:var(--group-color); }
-.cab-index a.is-current { background:var(--paper-2); }
-.cab-section { padding-top:65px; }
-.cab-section-head { grid-template-columns:43px 1fr auto; gap:15px; margin-bottom:24px; }
-.cab-section-head .cab-id { border-top:2px solid var(--group-color); padding-top:8px; align-self:start; margin-top:8px; }
-.cab-section h2 { font-size:34px; font-weight:500; letter-spacing:-.045em; }
-.cab-section h2 .kj { margin-left:15px; font-size:20px; }
-.cab-section-head p { margin-top:8px; }
-.cab-grid { gap:10px; }
-.cab-card { padding:18px 24px 28px; border-color:var(--line); box-shadow:none; background:var(--panel); transition:background .22s ease,border-color .22s ease,color .22s ease; }
-.cab-plate-label { font-size:9px; letter-spacing:.075em; }
-.cab-plate-label .cab-arrow { font-size:18px; }
-.cab-specimen { background:transparent; border:0; height:190px; margin:8px 0 24px; }
-.cab-specimen::before, .cab-specimen::after { display:none; }
-.cab-specimen svg { width:250px; height:150px; max-width:90%; }
-.cab-card h3 { font-size:23px; font-weight:500; letter-spacing:-.04em; margin-bottom:12px; }
-.cab-card p { font-size:14px; line-height:1.75; max-width:44ch; }
-.cab-card:hover, .cab-card:focus-visible { background:var(--group-color); border-color:var(--group-color); color:#f5f6ef; box-shadow:none; --specimen-ink:#f5f6ef; --specimen-fill:rgba(245,246,239,.14); }
-.cab-card:hover h3, .cab-card:focus-visible h3, .cab-card:hover p, .cab-card:focus-visible p, .cab-card:hover .cab-plate-label, .cab-card:focus-visible .cab-plate-label, .cab-card:hover .cab-arrow, .cab-card:focus-visible .cab-arrow { color:#f5f6ef; }
-.cab-card:hover .cab-plate-label, .cab-card:focus-visible .cab-plate-label { opacity:.75; }
-.cab-card:hover .cab-specimen, .cab-card:focus-visible .cab-specimen { background:transparent; }
-.cab-card:hover .cab-specimen svg, .cab-card:focus-visible .cab-specimen svg { transform:translateY(-3px) scale(1.04); }
-.cab-card:focus-visible { outline:2px solid var(--group-color); outline-offset:4px; }
-.cab-card:target { border-color:var(--group-color); }
-html.dark .cab-specimen { background:transparent; }
-html.dark .cab-card:hover svg, html.dark .cab-card:focus-visible svg, html.dark .cab-mini:hover svg, html.dark .cab-mini:focus-visible svg { filter:none; }
-.cab-end { margin-top:72px; padding-top:28px; padding-bottom:36px; }
-@media(max-width:1050px) { .cab-overview { padding-left:18px; padding-right:18px; } .cab-mini-name { font-size:9px; } .cab-card { padding:17px 21px 26px; } }
-@media(max-width:800px) { .cab-drawer { min-height:0; padding:14px 0; } .cab-mini-name { font-size:10px; } .cab-mini { flex-basis:83px; } .cab-mini svg { height:61px; } }
-@media(max-width:650px) { .cab-top { padding:16px 0; } .cab-overview { padding-left:14px; padding-right:14px; } .cab-overview-head { padding:20px 0 18px; } .cab-overview-head h1 { font-size:28px; } .cab-section { padding-top:43px; } .cab-section-head { grid-template-columns:25px 1fr auto; gap:10px; margin-bottom:20px; } .cab-section h2 { font-size:30px; } .cab-section-head p { font-size:12px; margin-top:7px; } .cab-specimen { height:173px; margin:8px 0 21px; } .cab-card h3 { font-size:23px; } .cab-card p { font-size:14px; } .cab-card { padding:16px 22px 26px; } .cab-end { margin-top:48px; } }
-@media(prefers-reduced-motion:reduce) { .cab-card:hover .cab-specimen svg, .cab-card:focus-visible .cab-specimen svg { transform:none; } }
-
-/* Keep the complete overview visible on desktop; wrap on smaller screens. */
-@media(min-width:1100px) {
- .cab-hero { padding:20px 0 25px; }
- .cab-overview { padding:0 22px 7px; }
- .cab-overview-head { padding:16px 0 14px; }
- .cab-overview-head h1 { font-size:28px; }
- .cab-drawer { padding:4px 0; min-height:0; }
- .cab-mini { min-height:0; padding:2px 2px 4px; }
- .cab-mini svg { height:clamp(32px,4.6vh,49px); }
- .cab-mini-name { margin-top:1px; font-size:9px; line-height:1.2; }
- .cab-miniatures { align-items:stretch; }
-}
-@media(max-width:1099px) {
- .cab-drawer { grid-template-columns:1fr auto; gap:7px; min-height:0; padding:13px 0; }
- .cab-drawer-name { grid-column:1; grid-row:1; }
- .cab-drawer .cab-count { grid-column:2; grid-row:1; }
- .cab-miniatures { grid-column:1/-1; grid-row:2; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:start; gap:8px 5px; overflow:visible; padding:3px 0; }
- .cab-mini { width:100%; min-height:0; padding:3px 2px 5px; }
- .cab-mini svg { height:52px; }
- .cab-mini-name { font-size:10px; }
-}
-@media(max-width:480px) {
- .cab-miniatures { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 4px; }
- .cab-mini svg { height:43px; }
- .cab-mini-name { font-size:9px; line-height:1.25; }
-}
-
-/* Full-screen index, with navigation available on demand. */
-.cabinet { max-width:none; padding:0; position:relative; }
-.cab-top { position:absolute; top:18px; right:24px; z-index:30; display:block; padding:0; border:0; }
-.cab-menu-button { display:block; margin-left:auto; min-width:76px; min-height:32px; padding:7px 11px; background:var(--panel); border:1px solid var(--line-strong); color:var(--ink); font:11px var(--mono); cursor:pointer; }
-.cab-menu-button:hover { background:var(--paper-2); }
-.cab-menu-button:focus-visible { outline:2px solid var(--red); outline-offset:3px; }
-.cab-top nav { position:absolute; top:42px; right:0; width:218px; padding:12px; background:var(--panel); border:1px solid var(--line-strong); display:grid; grid-template-columns:1fr; gap:0; box-shadow:0 7px 20px #00000012; }
-.cab-top nav a { display:block; padding:11px 12px; font-size:13px; border-bottom:1px solid var(--line); }
-.cab-top nav a:hover { background:var(--paper-2); }
-.cab-top .theme-toggle { margin:10px 0 0 10px; border-color:var(--line); }
-.cab-hero { padding:0; }
-.cab-overview { padding:0 28px; border:0; border-bottom:1px solid var(--line-strong); box-shadow:none; }
-.cab-overview-head { min-height:70px; padding:18px 108px 18px 0; }
-.cab-overview-head h1 { font-size:28px; }
-.cab-overview-head .cab-meta { margin-left:auto; }
-.cab-index { margin:0; padding:0 4vw; box-shadow:0 4px 0 var(--paper); }
-.cab-section { margin-left:4.5vw; margin-right:4.5vw; }
-.cab-end { margin-left:4.5vw; margin-right:4.5vw; }
-@media(min-width:1100px) {
- .cab-hero { height:100svh; min-height:590px; }
- .cab-overview { height:100%; display:grid; grid-template-rows:70px repeat(8,minmax(0,1fr)); }
- .cab-drawer { min-height:0; padding:5px 0; grid-template-columns:110px minmax(0,1fr) 20px; gap:18px; }
- .cab-miniatures { align-items:center; }
- .cab-mini { padding:3px 4px 5px; min-height:0; }
- .cab-mini svg { height:clamp(30px,6.1svh,83px); }
- .cab-mini-name { font-size:clamp(9px,.68vw,11px); line-height:1.2; margin-top:2px; }
- .cab-drawer-name { font-size:13px; }
-}
-@media(max-width:1099px) {
- .cab-overview { min-height:100svh; padding:0 22px; }
- .cab-drawer { padding:12px 0; }
-}
-@media(max-width:650px) {
- .cabinet { padding:0; }
- .cab-top { top:15px; right:16px; }
- .cab-top nav { width:218px; gap:0; }
- .cab-menu-button { min-height:32px; }
- .cab-hero { padding:0; }
- .cab-overview { padding:0 16px; }
- .cab-overview-head { min-height:65px; padding:16px 90px 16px 0; }
- .cab-overview-head h1 { font-size:25px; }
- .cab-overview-head .cab-meta { display:none; }
- .cab-index { margin:0; padding:0 7px; }
- .cab-section, .cab-end { margin-left:16px; margin-right:16px; }
-}
-
 /* Instruments in motion: every specimen is a running mechanism. Loops pause offscreen and stop under reduced motion. */
 .cabinet svg .m { transform-box:fill-box; transform-origin:center; }
 .cabinet svg .m-piv { transform-box:view-box; }
@@ -963,34 +758,127 @@ html.dark .cab-card:hover svg, html.dark .cab-card:focus-visible svg, html.dark 
 @keyframes cabScanY { from { transform:translateY(0); } to { transform:translateY(31px); } }
 @keyframes cabRoll { to { transform:translateX(-16px); } }
 @keyframes cabFlow { to { stroke-dashoffset:-18; } }
-/* Power-on: the overview draws itself once, drawer by drawer, then the mechanisms take over. */
-.cab-boot svg :is(path,rect,circle,ellipse):not(.m-flow > *) { animation:cabDraw 1s cubic-bezier(.16,1,.3,1) backwards; animation-delay:var(--boot,0ms); }
-.cab-boot svg .m-flow > * { animation:cabFade .5s ease-out backwards; animation-delay:calc(var(--boot,0ms) + .45s); }
-@keyframes cabDraw { 0% { opacity:0; stroke-dasharray:600; stroke-dashoffset:600; } 20% { opacity:1; } 100% { stroke-dasharray:600; stroke-dashoffset:0; } }
-@keyframes cabFade { from { opacity:0; } to { opacity:1; } }
-/* Who this is, and what the drawing under the pointer does. */
-.cab-overview-head { gap:18px; }
-.cab-byline { font:12px/1.5 var(--body); color:var(--muted); letter-spacing:-.01em; margin-right:auto; }
-.cab-byline b { color:var(--ink); font-weight:500; margin-right:8px; }
-.cab-inspect { gap:14px; }
-.cab-inspect-name { flex:none; max-width:30%; }
-.cab-inspect-text { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--muted); font:12px/1.4 var(--body); letter-spacing:-.01em; }
-.cab-inspect-category { flex:none; }
-.cab-inspect-category:empty { display:none; }
-@media(max-width:650px) { .cab-byline span { display:none; } .cab-inspect-text { font-size:11px; } }
-@media(prefers-reduced-motion:reduce) { .cabinet svg .m, .cabinet svg .m-flow > *, .cab-boot svg * { animation:none !important; } }
+.night { --midnight:#0a0d20; --cream:#fff5d9; --base:#f6f2ea; --text:#16162b; --sub:#545368; --edge:#d5d0cf; background:var(--base); color:var(--text); font:15px/1.5 var(--body); }
+.dark .night { --base:#101327; --text:#fff7e8; --sub:#bdbbd1; --edge:#30334c; }
+.night a,.night button { color:inherit; text-decoration:none; }
+.night button { cursor:pointer; font:inherit; background:none; border:0; }
+.night :focus-visible { outline:3px solid #ec687a; outline-offset:3px; }
+.sky,.pinned,.afterhours { background:var(--midnight); color:var(--cream); }
+.opening { display:flex; flex-direction:column; min-height:100vh; min-height:100svh; background:var(--midnight); }
+.sky { flex:auto; position:relative; isolation:isolate; text-align:center; height:clamp(440px,36vw,660px); }
+.sky canvas { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; z-index:-1; }
+.starlight { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-1; }
+@media(prefers-reduced-motion:no-preference) {
+ .starlight i,.starlight::after { position:absolute; width:3px; height:3px; background:#fff6d3; }
+ .starlight i { animation:glint 4.8s steps(5) infinite; }
+ .starlight::after { content:""; left:97%; top:5%; box-shadow:3px -2px #fff6d3,6px -4px #ffdfa6cc,9px -6px #ffc5ac88,12px -8px #ffbeab55,15px -10px #ffbeab33; animation:meteor 12s linear infinite; }
+ @keyframes glint {
+   0%,45%,100% { opacity:.35; box-shadow:none; }
+   60% { opacity:1; box-shadow:0 3px #fff6d3,0 -3px #fff6d3,3px 0 #fff6d3,-3px 0 #fff6d3; }
+   75% { opacity:.6; box-shadow:none; }
+ }
+ @keyframes meteor {
+   0%,31% { opacity:0; transform:translate(0,0); }
+   32%,35% { opacity:1; }
+   37%,100% { opacity:0; transform:translate(-13vw,8.667vw); }
+ }
+}
+.sky nav { display:flex; align-items:center; justify-content:center; gap:clamp(12px,3vw,54px); padding-top:26px; font:14px var(--mono); }
+.sky nav button { display:grid; padding:5px; }
+.sky nav svg { width:19px; height:19px; }
+.sky nav a:hover,.afterhours a:hover,.pinned .night-title a:hover { color:#ff9d90; text-decoration:underline; }
+.sky h1 { width:min(30%,520px); position:absolute; top:21%; left:50%; transform:translateX(-50%); color:#fff4c9; filter:drop-shadow(0 5px #e27a78) drop-shadow(0 5px #582b60); }
+.sky h1 svg { width:100%; display:block; }
+.sky p { position:absolute; width:100%; top:51%; font:600 clamp(14px,1.23vw,22px) var(--mono); text-shadow:0 2px #56224f,0 0 8px #501444; }
+.pinned,.library { padding:0 max(6vw,(100vw - 1440px)/2); }
+.pinned { padding-bottom:54px; }
+.night-title { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; }
+.night-title h2,.genre h3 { font:650 32px/1.15 var(--body); letter-spacing:-.05em; color:inherit; }
+.night-title a,.afterhours,.filters,.entry strong,.shelf strong { font:14px var(--mono); }
+.shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:1.4vw; }
+.shelf a { color:var(--paint); transition:transform .2s; }
+.cover { position:relative; aspect-ratio:1.38; background:repeating-linear-gradient(135deg,#12112b0c 0 2px,transparent 2px 6px),var(--paint); color:#111027; clip-path:polygon(6px 0,calc(100% - 6px) 0,calc(100% - 6px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 6px) calc(100% - 5px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 5px),0 calc(100% - 5px),0 5px,6px 5px); box-shadow:inset 0 -7px #17112c44,inset 0 4px #fff6; }
+.cover span { position:absolute; top:7%; left:7%; font:600 12px var(--mono); }
+.cover span+span { left:auto; right:7%; font-size:17px; }
+.cover div { position:absolute; inset:15% 23% 19%; }
+.cover svg { width:100%; height:100%; filter:drop-shadow(4px 5px #17112c38); }
+.shelf strong { display:block; text-align:center; margin-top:14px; font-weight:600; }
+.shelf a:is(:hover,:focus-visible) { transform:translateY(-8px); }
+.library { padding-block:64px; }
+.library h2 { font-size:clamp(38px,5vw,80px); }
+.library sup { font:16px var(--mono); vertical-align:top; }
+.library input { background:transparent; color:inherit; font:15px var(--mono); border:0; border-bottom:2px solid; padding:12px 0; width:260px; }
+.library input::placeholder { color:var(--sub); }
+.filters { display:flex; flex-wrap:wrap; gap:6px; padding:14px 0; background:var(--base); position:sticky; top:0; z-index:2; border-bottom:1px solid var(--edge); }
+.filters button { padding:8px 12px; clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px); }
+.filters button:focus-visible { box-shadow:inset 0 0 0 3px #ec687a; }
+.filters button:hover,.filters button[aria-pressed=true] { background:var(--text); color:var(--base); }
+.collection { display:grid; grid-template-columns:25% 1fr; gap:4%; border-bottom:2px solid; scroll-margin-top:90px; }
+.genre { padding:32px 0; position:sticky; top:84px; align-self:start; }
+.genre-icon { width:72px; background:var(--paint); padding:9px; margin-bottom:18px; }
+.genre-icon svg { display:block; width:100%; }
+.genre p,.entry p { margin-top:7px; color:var(--sub); }
+.entry { display:grid; grid-template-columns:96px 1fr 28px; gap:20px; padding:22px 10px; align-items:center; scroll-margin-top:100px; }
+.entry+.entry { border-top:1px solid var(--edge); }
+.entry strong { font-size:18px; font-weight:bold; overflow-wrap:anywhere; }
+.entry:hover,.entry:target { background:color-mix(in srgb,var(--paint) 15%,transparent); }
+.entry>span:last-child { font-size:22px; }
+.glyph { --specimen-ink:var(--text); --specimen-fill:var(--paint); }
+.glyph svg { display:block; width:100%; shape-rendering:crispEdges; }
+.glyph svg * { animation-play-state:paused; }
+.entry:is(:hover,:focus-visible) svg * { animation-play-state:running; }
+.empty { padding:60px 0; }
+.empty button { text-decoration:underline; }
+.afterhours { display:flex; gap:28px; flex-wrap:wrap; align-items:center; padding:72px 6vw;  }
+.last-light { height:clamp(90px,11vw,190px); overflow:hidden; }
+.last-light canvas { width:100%; height:190%; transform:translateY(-47%); image-rendering:pixelated; }
+.afterhours div { width:146px; margin-right:auto; }
+@media(max-width:950px) {
+ .sky h1 { width:40%; top:25%; }
+ .shelf { grid-template-columns:repeat(3,1fr); gap:24px 14px; }
+ .filters { position:static; }
+ .genre { top:0; }
+ .collection { display:block; }
+ .genre { position:static; padding:28px 0 10px; }
+ .genre-icon { float:left; width:48px; padding:5px; margin:0 12px 0 0; }
+ .afterhours div { width:100%; }
+ .afterhours svg { width:120px; }
+}
+@media(max-width:650px) {
+ .sky { height:365px; }
+ .sky h1 { width:48%; top:27%; }
+ .sky nav { font-size:11px; gap:3vw; }
+ .sky p { width:58%; left:21%; top:46%; font:600 12px/1.5 var(--mono); text-wrap:balance; }
+ .shelf { gap:20px 8px; }
+ .cover { aspect-ratio:1; }
+ .cover span { font-size:9px; }
+ .cover span+span { font-size:12px; }
+ .shelf strong { font-size:clamp(10px,2.75vw,14px); margin-top:8px; }
+ .pinned { padding-bottom:36px; }
+ .library { padding-block:36px; }
+ .library input { width:42%; font-size:13px; }
+ .filters { font-size:12px; gap:3px; }
+ .filters button { padding:7px; }
+ .entry { grid-template-columns:54px 1fr 16px; gap:9px; padding:17px 0; }
+ .entry strong { font-size:15px; }
+ .entry p { font-size:14px; overflow-wrap:anywhere; }
+ .afterhours { flex-direction:column; align-items:start; gap:18px; padding-block:42px; }
+}
+@media(prefers-reduced-motion:reduce) { .night svg * { animation:none!important; } .shelf a { transition:none; } }
 </style>
+<link rel="stylesheet" href="/assets/journal.css?v=cc38066404">
 </head>
 <body>
 <div id="app"><!-- AGENT_SSR_START -->
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="container header-inner"><div class="nav-wrap"><nav class="nav"><a href="/words"><span class="en">words</span></a><a href="/"><span class="en">projects</span></a><a href="/learn"><span class="en">learn</span></a><a href="/about"><span class="en">about</span></a><a href="/gallery/"><span class="en">gallery</span></a></nav></div></div></header>
+<header class="site-header"><div class="container header-inner"><div class="nav-wrap"><nav class="nav"><a href="/"><span class="en">projects</span></a><a href="/learn"><span class="en">learn</span></a><a href="/gallery/"><span class="en">gallery</span></a></nav></div></div></header>
 <main id="main">
   <section class="section container"><div class="head-row"><h2>Projects</h2></div><p class="page-intro">Compilers, simulations, and tools by lulzx.</p><div class="ssr-projects"><p><a href="https://github.com/Lulzx/cuda-metal">cuda-metal</a>: CUDA compiler and runtime for Apple Silicon: it compiles and runs CUDA kernels on the M-series GPU.</p>
   <p><a href="https://github.com/Lulzx/box3d-metal">box3d-metal</a>: a Metal compute backend for Box3D on Apple Silicon, packaged as a reproducible overlay with tests and benchmarks.</p>
   <p><a href="https://github.com/Lulzx/gromacs-metal">gromacs-metal</a>: full-GPU PME for GROMACS on Apple Silicon through AdaptiveCpp's SYCL-to-Metal backend, with a VkFFT Metal bridge.</p>
   <p><a href="https://github.com/Lulzx/zpdf">zpdf</a>: zero-copy PDF text extraction in Zig. Memory-mapped parsing with SIMD acceleration.</p>
   <p><a href="https://github.com/Lulzx/warpx-metal">warpx-metal</a>: WarpX electromagnetic particle-in-cell simulations on the Apple Silicon GPU through an AdaptiveCpp SYCL Metal backend.</p>
+  <p><a href="https://github.com/Lulzx/bendc">bendc</a>: A self-hosting compiler for Bend 2, written in Bend 2.</p>
   <p><a href="https://github.com/Lulzx/hvm">hvm</a>: a Zig implementation of HVM, the Higher-Order Virtual Machine based on the interaction calculus.</p>
   <p><a href="https://github.com/Lulzx/arturo-compiler">arturo-compiler</a>: a self-hosting compiler for Arturo, written in Arturo.</p>
   <p><a href="https://github.com/Lulzx/tacitj">tacitj</a>: a self-hosting compiler for a tacit-leaning subset of J, written in J.</p>
@@ -1057,7 +945,7 @@ html.dark .cab-card:hover svg, html.dark .cab-card:focus-visible svg, html.dark 
   <p><a href="https://github.com/Lulzx/telekit">telekit</a>: native-feeling UI components for Telegram Mini Apps. No dependencies and no build step.</p>
   <p><a href="https://github.com/Lulzx/esp32-cam-web-streamer">esp32-cam-web-streamer</a>: live MJPEG webcam firmware for the AI-Thinker ESP32-CAM, viewable in any browser over WiFi.</p>
   <p><a href="https://github.com/Lulzx/latent-sokoban">latent-sokoban</a>: a pixel-based latent world model competition.</p></div></section>
-  <section class="container"><div class="hero"><div class="hero-text"><div class="hero-kicker"><hr class="speedline"><span class="tx">Introduction</span><hr class="speedline"></div><h1>Software engineer.<span class="l2">Building quiet systems.</span></h1><p class="lede">I build small, focused tools and systems with a bias towards clarity, performance and control. Minimal by default. Auditable from source.</p><div class="hero-links"><a href="/">View projects →</a><a href="/learn">Read my notes →</a><a href="/about">About me →</a></div><div class="quote-box"><span class="ln">Build with intent.</span><span class="ln">Ship small.</span><span class="ln">Leave room to think.</span></div></div><div class="hero-art"><div class="monitor"><div class="screen"><img class="ink-img" src="/assets/ink/fuji.webp" width="1100" height="825" alt="Archive footage: Mount Fuji with a pine on the shore, in newsreel monochrome"></div><div class="mcap"><span>archive footage · mt. fuji</span></div></div></div></div></section>
+  <section class="container"><div class="hero"><div class="hero-text"><div class="hero-kicker"><hr class="speedline"><span class="tx">Introduction</span><hr class="speedline"></div><h1>Frontier systems researcher</h1><p class="lede">I build small, focused tools and systems with a bias towards clarity, performance and control. Minimal by default. Auditable from source.</p><div class="hero-links"><a href="/">View projects →</a><a href="/learn">Read my notes →</a></div><div class="quote-box"><span class="ln">Build with intent.</span><span class="ln">Ship small.</span><span class="ln">Leave room to think.</span></div></div><div class="hero-art"><div class="monitor"><div class="screen"><img class="ink-img" src="/assets/ink/fuji.webp" width="1100" height="825" alt="Archive footage: Mount Fuji with a pine on the shore, in newsreel monochrome"></div><div class="mcap"><span>archive footage · mt. fuji</span></div></div></div></div></section>
   <section class="section container"><div class="rule-head"><hr><h2>What guides the work</h2><hr></div><div class="principles"><div class="principle"><h3>Do one thing well</h3><p>Small tools with clear boundaries are easier to understand, test, and replace.</p></div><div class="principle"><h3>Minimal by default</h3><p>Every dependency and abstraction has to earn its place.</p></div><div class="principle"><h3>Auditable from source</h3><p>Important behavior should be visible in code and verifiable from evidence.</p></div><div class="principle"><h3>Performance is respect</h3><p>Remove waiting from the path a person uses repeatedly.</p></div><div class="principle"><h3>Build for failure</h3><p>Keep state outside a single run, make retries safe, and leave a way back.</p></div></div></section>
   <section class="section container ssr-intro"><div class="head-row"><h2>Writing garden</h2><a class="more-link" href="/learn">All notes →</a></div><p class="page-intro">These are first-person field notes about building and operating software. They cover small systems, source reading, performance, local machine learning, dependencies, reliability, and the habits that shape the work. The excerpts below are present in the raw HTML so readers and crawlers do not need JavaScript to discover the substance of the site.</p><div class="ssr-notes">
 <article class="ssr-note">
@@ -1276,8 +1164,7 @@ html.dark .cab-card:hover svg, html.dark .cab-card:focus-visible svg, html.dark 
   <p>My first Telegram bot was 200 lines of spaghetti Python with hardcoded strings. It worked. People used it. I cleaned it up later.</p>
   <p>My first Rust CLI was a single main.rs with no error handling. It worked. I used it daily. I refactored it later.</p>
 </article></div></section>
-  <section class="section container"><div class="head-row"><h2>Word garden</h2><a class="more-link" href="/words">Open the garden →</a></div><p class="page-intro">Short connected concepts used across the notes.</p><div class="ssr-words"><a class="chip" href="/words/adapt">adapt</a><a class="chip" href="/words/and">and</a><a class="chip" href="/words/at">at</a><a class="chip" href="/words/auditable">auditable</a><a class="chip" href="/words/building">building</a><a class="chip" href="/words/cognition">cognition</a><a class="chip" href="/words/computation">computation</a><a class="chip" href="/words/dependencies">dependencies</a><a class="chip" href="/words/everything">everything</a><a class="chip" href="/words/execute">execute</a><a class="chip" href="/words/first">first</a><a class="chip" href="/words/footprint">footprint</a><a class="chip" href="/words/foundations">foundations</a><a class="chip" href="/words/from">from</a><a class="chip" href="/words/intersection">intersection</a><a class="chip" href="/words/just">just</a><a class="chip" href="/words/learn">learn</a><a class="chip" href="/words/massively">massively</a><a class="chip" href="/words/minimal">minimal</a><a class="chip" href="/words/not">not</a><a class="chip" href="/words/of">of</a><a class="chip" href="/words/parallel">parallel</a><a class="chip" href="/words/possible">possible</a><a class="chip" href="/words/principles">principles</a><a class="chip" href="/words/reason">reason</a><a class="chip" href="/words/runtimes">runtimes</a><a class="chip" href="/words/small">small</a><a class="chip" href="/words/source">source</a><a class="chip" href="/words/systems">systems</a><a class="chip" href="/words/that">that</a><a class="chip" href="/words/the">the</a><a class="chip" href="/words/verifiable">verifiable</a><a class="chip" href="/words/where">where</a><a class="chip" href="/words/zero">zero</a></div></section>
-  <section class="section container"><div class="head-row"><h2>Identity and machine access</h2></div><p class="page-intro">lulzx is a software engineer building public tools and keeping a working garden of what those projects teach. Read <a href="/about">about lulzx</a>, use the <a href="/contact">contact page</a>, review the <a href="/privacy">privacy policy</a>, or start from the <a href="/developers">lulzx developer resources</a>. Agents can use <a href="/llms.txt">llms.txt</a>, the <a href="/sitemap.xml">XML sitemap</a>, and Markdown content negotiation.</p></section>
+  <section class="section container"><div class="head-row"><h2>Identity and machine access</h2></div><p class="page-intro">lulzx is a software engineer building public tools and keeping a working garden of what those projects teach. Use the <a href="/contact">contact page</a>, review the <a href="/privacy">privacy policy</a>, or start from the <a href="/developers">lulzx developer resources</a>. Agents can use <a href="/llms.txt">llms.txt</a>, the <a href="/sitemap.xml">XML sitemap</a>, and Markdown content negotiation.</p></section>
 </main>
 <footer class="site-footer"><div class="container"><div class="footer-sign"><span class="en">End of broadcast</span></div><div class="footer-bottom"><span class="copy">© 2026 lulzx.com</span><span class="built">Source on GitHub.</span></div></div></footer>
 <!-- AGENT_SSR_END --></div>
@@ -1309,495 +1196,6 @@ function timeAgo(s) {
     const yr = Math.floor(months / 12);
     return yr + ' year' + (yr === 1 ? '' : 's') + ' ago';
 }
-
-// Word data store
-const wordData = {
-    building: {
-        related: ['systems', 'source', 'adapt', 'from'],
-        stage: 'evergreen',
-        planted: '2017-01',
-        tended: '2025-12',
-        blocks: [
-            {
-                title: "Current Projects",
-                items: [
-                    "copilot: CLI Copilot in Rust",
-                    "orbit: Spatial Terminal Dashboard",
-                    "speculative-decoding: Fast LLM on Apple Silicon",
-                    "paddleocr-vl.swift: OCR with MLX",
-                    "tanstack-bun: SSR with Bun"
-                ]
-            },
-            {
-                title: "Focus Areas",
-                items: [
-                    "ML Inference: MLX-Swift, Apple Silicon",
-                    "Developer Tools: Rust CLI, TUIs",
-                    "Web & Graphics: WebGL2/WebGPU",
-                    "Automation: Telegram bots"
-                ]
-            },
-            {
-                title: "Stats",
-                items: [
-                    "30+ public repositories",
-                    "9 languages",
-                    "First commit: 2017",
-                    "7+ years shipping code"
-                ]
-            }
-        ]
-    },
-    at: {
-        related: ['from', 'building', 'the'],
-        stage: 'seed',
-        planted: '2025-01',
-        tended: '2025-01',
-        blocks: [
-            { title: "Location", text: "Software engineer from India. Building developer tools, ML inference systems, and automation that works." }
-        ]
-    },
-    the: {
-        related: ['of', 'and'],
-        stage: 'seed',
-        planted: '2025-01',
-        tended: '2025-01',
-        blocks: [
-            { title: "Definite Article", text: "The most common word in English. Used here to specify a particular intersection." }
-        ]
-    },
-    intersection: {
-        related: ['computation', 'cognition', 'first', 'principles'],
-        stage: 'sprout',
-        planted: '2024-06',
-        tended: '2025-06',
-        blocks: [
-            { title: "Where Fields Meet", text: "The space where computation, cognition, and first principles overlap. This intersection is where novel insights emerge." },
-            {
-                title: "Cross-Disciplinary Insights",
-                items: ["Neural computation theory", "Cognitive architectures", "Verified AI systems", "Principled machine learning"]
-            }
-        ]
-    },
-    of: {
-        related: ['the', 'and', 'at'],
-        stage: 'seed',
-        planted: '2025-01',
-        tended: '2025-01',
-        blocks: [
-            { title: "Preposition", text: "Expressing the relationship between a part and a whole. The intersection is composed of these elements." }
-        ]
-    },
-    computation: {
-        related: ['cognition', 'systems', 'parallel', 'runtimes', 'execute', 'reason'],
-        stage: 'evergreen',
-        planted: '2020-03',
-        tended: '2025-12',
-        blocks: [
-            { title: "ML Inference", text: "Making LLMs run fast on consumer hardware. Native Swift implementations using MLX for Apple Silicon." },
-            {
-                title: "Projects",
-                items: ["speculative-decoding: MLX-Swift port", "nano-reasoning: FastRL on Apple Silicon", "paddleocr-vl.swift: 0.9B doc parsing VLM", "masked: Masked diffusion LM"]
-            },
-            {
-                title: "Hardware Targets",
-                items: ["Apple Silicon (MLX)", "GPU: WebGL2/WebGPU", "CPU: Rust simd optimization"]
-            }
-        ]
-    },
-    cognition: {
-        related: ['computation', 'learn', 'adapt', 'reason', 'systems'],
-        stage: 'evergreen',
-        planted: '2020-06',
-        tended: '2025-10',
-        blocks: [
-            { title: "neurodiverse", text: "Research and Development for AI powered Memory Prosthetics. Exploring how systems can learn and adapt." },
-            {
-                title: "Memory Systems",
-                items: ["Information retrieval", "Similarity search (HNSW)", "Semantic embeddings", "Long-term context"]
-            },
-            {
-                title: "Projects",
-                items: ["sentence-similarity-search", "discover: search engine", "masked: diffusion LM"]
-            }
-        ]
-    },
-    and: {
-        related: ['of', 'the', 'at'],
-        stage: 'seed',
-        planted: '2025-01',
-        tended: '2025-01',
-        blocks: [
-            { title: "Conjunction", text: "Connects words, phrases, or clauses. Indicates addition or connection between concepts." }
-        ]
-    },
-    first: {
-        related: ['principles', 'foundations', 'reason'],
-        stage: 'seed',
-        planted: '2023-01',
-        tended: '2025-06',
-        blocks: [
-            { title: "First Principles Thinking", text: "Break down problems to their fundamental truths. Build up from there. Don't reason by analogy." },
-            {
-                title: "Process",
-                items: ["Identify the problem", "Break into components", "Find fundamental truths", "Build from ground up", "Verify each step"]
-            },
-            {
-                title: "Applications",
-                items: ["Compiler design", "System architecture", "Algorithm invention", "Language creation"]
-            }
-        ]
-    },
-    principles: {
-        related: ['first', 'minimal', 'foundations', 'verifiable', 'everything'],
-        stage: 'evergreen',
-        planted: '2023-01',
-        tended: '2025-12',
-        blocks: [
-            { number: "01", title: "Understand Before Building", text: "If you cannot explain it simply, you do not understand it well enough." },
-            { number: "02", title: "Dependencies Are Liabilities", text: "Prefer 100 lines of your own code over a dependency you don't fully understand." },
-            { number: "03", title: "Simplicity Is Requisite", text: "Complexity is the enemy of reliability." },
-            { number: "04", title: "Build for the Long Term", text: "Code should last decades, not quarters." }
-        ]
-    },
-    systems: {
-        related: ['computation', 'building', 'minimal', 'runtimes', 'parallel', 'everything'],
-        stage: 'evergreen',
-        planted: '2017-01',
-        tended: '2025-12',
-        blocks: [
-            { stat: "7+", label: "Years Shipping", text: "Software engineer from India. Building developer tools, ML inference systems, and automation that works." },
-            {
-                title: "Systems I Build",
-                items: ["ML inference on Apple Silicon", "Rust CLI tools", "WebGL2/WebGPU rendering", "Telegram automation", "Information retrieval"]
-            },
-            {
-                title: "Properties",
-                items: ["Fast: Performance first", "Minimal: Less code, better results", "Reliable: Production tested", "Auditable: Open source"]
-            }
-        ]
-    },
-    that: {
-        related: ['systems', 'learn'],
-        stage: 'seed',
-        planted: '2025-01',
-        tended: '2025-01',
-        blocks: [
-            { title: "Subordinating Conjunction", text: "Introduces a subordinate clause expressing a statement. Connects the systems to their capabilities." }
-        ]
-    },
-    learn: {
-        related: ['adapt', 'reason', 'cognition', 'systems'],
-        stage: 'evergreen',
-        planted: '2017-01',
-        tended: '2025-12',
-        blocks: [
-            {
-                title: "Timeline",
-                items: ["2024: MLX-Swift & Apple Silicon", "2023: Rust & Developer Tools", "2020: Information Retrieval", "2017: Telegram Bots"]
-            },
-            {
-                title: "Languages",
-                items: ["Rust: Systems & CLI", "Swift: Native & ML", "TypeScript: Web", "Python: Prototyping"]
-            },
-            {
-                title: "Stack",
-                items: ["Node.js / Bun", "React / Svelte / Vue", "PostgreSQL / Redis", "Docker / AWS / Cloudflare"]
-            }
-        ]
-    },
-    adapt: {
-        related: ['learn', 'reason', 'cognition', 'building'],
-        stage: 'evergreen',
-        planted: '2017-01',
-        tended: '2025-12',
-        blocks: [
-            { title: "Evolution", text: "2017: Telegram bots. 2020: Information retrieval. 2023: Rust & systems. 2024: MLX & Apple Silicon. Always adapting." },
-            {
-                title: "Services",
-                items: ["Product Development: MVPs to production", "Architecture: APIs, databases, infra", "Performance: Optimization & caching", "Emergencies: Crisis response"]
-            },
-            { title: "Hire", text: "Available for contract work at $1,000/day. Book a 30min call to discuss your project." }
-        ]
-    },
-    reason: {
-        related: ['learn', 'adapt', 'cognition', 'computation', 'first'],
-        stage: 'evergreen',
-        planted: '2024-01',
-        tended: '2025-12',
-        blocks: [
-            { title: "nano-reasoning", text: "High-performance port of FastRL to Apple Silicon using MLX-Swift. Reasoning models that run locally on consumer hardware." },
-            {
-                title: "Research",
-                items: ["FastRL inference optimization", "On-device reasoning", "Speculative decoding for reasoning"]
-            },
-            { title: "Goal", text: "Systems that understand what they're doing, not just pattern match. Local, private, fast reasoning." }
-        ]
-    },
-    not: {
-        related: ['just', 'execute'],
-        stage: 'seed',
-        planted: '2025-01',
-        tended: '2025-01',
-        blocks: [
-            { title: "Negation", text: "The most important word in logic. Systems that reason, not just execute." },
-            {
-                title: "What I Don't Do",
-                items: ["Enterprise consulting", "Blockchain/Web3", "Mobile app development", "Legacy system maintenance"]
-            }
-        ]
-    },
-    just: {
-        related: ['not', 'execute'],
-        stage: 'seed',
-        planted: '2025-01',
-        tended: '2025-01',
-        blocks: [
-            { title: "Merely / Only", text: "Used to minimize or dismiss. 'Just execute,' the bare minimum. We aim higher than just execution." }
-        ]
-    },
-    execute: {
-        related: ['not', 'just', 'runtimes', 'computation'],
-        stage: 'sprout',
-        planted: '2024-03',
-        tended: '2025-08',
-        blocks: [
-            { title: "Beyond Execution", text: "Current software merely executes. The goal is systems that understand what they are doing." },
-            {
-                title: "Execution Models",
-                items: ["Von Neumann: Sequential", "Dataflow: Demand-driven", "Interaction nets: Parallel rewriting", "GPU: SIMD execution"]
-            },
-            { title: "Performance", text: "Execution speed matters, but correctness matters more. Fast wrong answers are useless." }
-        ]
-    },
-    verifiable: {
-        related: ['foundations', 'principles', 'auditable', 'source'],
-        stage: 'evergreen',
-        planted: '2023-06',
-        tended: '2025-10',
-        blocks: [
-            { check: "\u2713", title: "Formal Verification", text: "Mathematical proofs of correctness. No testing can prove absence of bugs, but proofs can." },
-            {
-                title: "Techniques",
-                items: ["Type systems as proofs", "Model checking", "SMT solvers", "Interactive theorem proving"]
-            },
-            {
-                title: "Projects",
-                items: ["verified-zig: Proven allocator", "safe-ir: Verified intermediate rep", "types-rs: Rust type checker proof"]
-            }
-        ]
-    },
-    foundations: {
-        related: ['first', 'principles', 'verifiable', 'computation'],
-        stage: 'evergreen',
-        planted: '2023-01',
-        tended: '2025-10',
-        blocks: [
-            {
-                title: "Mathematical Base",
-                items: ["Type theory: The language of structure", "Category theory: Abstract patterns", "Topology: Continuous reasoning", "Logic: Truth and consequence"]
-            },
-            {
-                title: "Computing Base",
-                items: ["Lambda calculus: Universal computation", "Combinatory logic: Variable-free", "Interaction nets: Parallel models", "Assembly: The metal"]
-            },
-            { title: "Philosophy", text: "Build from bedrock. Understand the ground beneath your feet." }
-        ]
-    },
-    massively: {
-        related: ['parallel', 'runtimes', 'computation', 'systems'],
-        stage: 'sprout',
-        planted: '2024-01',
-        tended: '2025-06',
-        blocks: [
-            { number: "10\u2076", title: "Parallel Units", text: "Modern GPUs execute millions of threads simultaneously." },
-            {
-                title: "Scale Targets",
-                items: ["GPU: 10,000+ cores", "CPU: 64+ threads", "Cluster: 1000+ nodes", "Edge: 100+ devices"]
-            }
-        ]
-    },
-    parallel: {
-        related: ['massively', 'runtimes', 'computation'],
-        stage: 'sprout',
-        planted: '2024-01',
-        tended: '2025-08',
-        blocks: [
-            { title: "MLX Parallelism", text: "Apple Silicon unified memory architecture allows efficient parallel computation." },
-            { title: "paragon", text: "Provably correct, high-performance model training using Bend's massively parallel capabilities." },
-            {
-                title: "Hardware",
-                items: ["Apple Neural Engine", "GPU compute shaders", "Multi-core CPU"]
-            }
-        ]
-    },
-    runtimes: {
-        related: ['parallel', 'massively', 'computation', 'systems', 'execute'],
-        stage: 'sprout',
-        planted: '2023-06',
-        tended: '2025-10',
-        blocks: [
-            { title: "Custom Runtimes", text: "Execution environments designed for specific computational models. Specialized for efficiency and correctness." },
-            {
-                title: "Implementations",
-                items: ["inets: Interaction net runtime", "tensor-rt: GPU compute runtime", "wasm-kernel: Browser runtime", "predictive-rt: Inference engine"]
-            },
-            {
-                title: "Design Goals",
-                items: ["Minimal overhead", "Predictable performance", "No garbage collection", "Static memory"]
-            }
-        ]
-    },
-    everything: {
-        related: ['minimal', 'systems', 'principles'],
-        stage: 'sprout',
-        planted: '2024-01',
-        tended: '2025-06',
-        blocks: [
-            { title: "Universal Application", text: "These principles apply to all systems. No exceptions." },
-            { title: "Scope", text: "Code, documentation, tests, processes. Everything is subject to the same standards." }
-        ]
-    },
-    minimal: {
-        related: ['everything', 'small', 'footprint', 'zero', 'dependencies', 'principles'],
-        stage: 'evergreen',
-        planted: '2020-01',
-        tended: '2025-12',
-        blocks: [
-            { title: "Philosophy", text: "Every line of code is a liability. Fewer dependencies, simpler architectures, less to break." },
-            {
-                title: "Writing",
-                items: ["The case for minimal software", "Shipping fast without breaking things"]
-            },
-            {
-                title: "Principles",
-                items: ["Every feature earns its place", "Question every dependency", "Remove before you add", "Complexity is a last resort"]
-            }
-        ]
-    },
-    small: {
-        related: ['minimal', 'footprint', 'zero'],
-        stage: 'sprout',
-        planted: '2023-06',
-        tended: '2025-06',
-        blocks: [
-            {
-                title: "Size Metrics",
-                items: ["Lines of code", "Binary size", "Memory footprint", "API surface", "Dependency count"]
-            },
-            { title: "Why Small Matters", text: "Small systems are comprehensible. They fit in a human mind." }
-        ]
-    },
-    footprint: {
-        related: ['small', 'minimal', 'zero'],
-        stage: 'sprout',
-        planted: '2023-06',
-        tended: '2025-08',
-        blocks: [
-            { stat: "50KB", title: "Binary Size", text: "inets compiles to a 50KB static binary. No external dependencies." },
-            {
-                title: "Memory Footprint",
-                items: ["No garbage collector", "Static allocation where possible", "Predictable memory usage", "No memory leaks"]
-            },
-            { title: "Environmental Impact", text: "Small software uses less energy. It runs on older hardware. It reduces e-waste." }
-        ]
-    },
-    zero: {
-        related: ['dependencies', 'minimal', 'small', 'footprint'],
-        stage: 'evergreen',
-        planted: '2020-01',
-        tended: '2025-12',
-        blocks: [
-            { zero: true, title: "Zero Dependencies", text: "Each library you add is code you don't control. It can break, have security issues, bloat your bundle." },
-            {
-                title: "Projects",
-                items: ["tanstack-bun: Zero overhead SSR", "orbit: Pure Rust TUI", "copilot: Single binary"]
-            },
-            { title: "Exceptions", text: "Where possible. Practical constraints sometimes require compromise." }
-        ]
-    },
-    dependencies: {
-        related: ['zero', 'minimal', 'auditable', 'possible'],
-        stage: 'evergreen',
-        planted: '2020-01',
-        tended: '2025-12',
-        blocks: [
-            {
-                title: "The Dependency Problem",
-                items: ["Supply chain attacks (log4j, xz)", "Left-pad incidents", "Version hell", "Audit impossibility"]
-            },
-            {
-                title: "Solutions",
-                items: ["Vendor critical code", "Reimplement trivial functions", "Use standard libraries", "Static linking"]
-            },
-            { title: "Policy", text: "Zero runtime dependencies. Every dependency requires justification." }
-        ]
-    },
-    where: {
-        related: ['possible'],
-        stage: 'seed',
-        planted: '2025-01',
-        tended: '2025-01',
-        blocks: [
-            { title: "Adverb", text: "Indicates the condition under which something applies. Zero dependencies where possible acknowledges practical constraints." }
-        ]
-    },
-    possible: {
-        related: ['where', 'dependencies'],
-        stage: 'seed',
-        planted: '2025-01',
-        tended: '2025-01',
-        blocks: [
-            { title: "Practical Constraints", text: "Ideals are aspirational. Sometimes external constraints require compromises." },
-            {
-                title: "Acceptable Exceptions",
-                items: ["Hardware drivers", "Platform APIs", "Crypto libraries (audited)", "Build tools"]
-            }
-        ]
-    },
-    auditable: {
-        related: ['source', 'verifiable', 'dependencies'],
-        stage: 'evergreen',
-        planted: '2020-06',
-        tended: '2025-10',
-        blocks: [
-            { title: "Code You Can Read", text: "Every system I build can be understood by reading the source. I write Rust, Swift, TypeScript, and Python with clarity first." },
-            {
-                title: "Public Work",
-                items: ["github.com/lulzx: 30+ public repos", "CLI tools in Rust", "MLX-Swift inference ports", "Web libraries"]
-            },
-            { title: "Open Source", text: "Most of my work is open source. 7+ years of shipping code you can inspect." }
-        ]
-    },
-    from: {
-        related: ['building', 'source', 'at'],
-        stage: 'sprout',
-        planted: '2024-01',
-        tended: '2025-06',
-        blocks: [
-            { title: "Origin", text: "Software engineer from India. Building developer tools, ML inference systems, and automation that works." },
-            { title: "Location", text: "Based in India, working remotely with teams worldwide. Available for contract work at $1,000/day." },
-            {
-                title: "History",
-                items: ["2017: Started with Telegram bots", "2020: Information retrieval systems", "2023: Rust & developer tools", "2024: MLX-Swift & Apple Silicon"]
-            }
-        ]
-    },
-    source: {
-        related: ['auditable', 'from', 'building'],
-        stage: 'evergreen',
-        planted: '2017-01',
-        tended: '2025-12',
-        blocks: [
-            { title: "GitHub", text: "github.com/lulzx: 30+ public repositories. 9 languages. Open source work you can audit, modify, and learn from." },
-            {
-                title: "Featured Repos",
-                items: ["copilot: Rust CLI AI assistant", "orbit: Spatial TUI dashboard", "speculative-decoding: MLX-Swift", "tanstack-bun: SSR framework"]
-            },
-            { title: "License", text: "Most projects are MIT licensed. Free to use, modify, and distribute." }
-        ]
-    }
-};
 
 // Notes data store
 const notesData = {
@@ -2744,11 +2142,6 @@ for (let M = 0; M &lt; 50; M++)
 };
 
 // ---- derived data helpers ----
-function notesForWord(word) {
-    return Object.entries(notesData)
-        .filter(([id, n]) => (n.words || []).includes(word))
-        .map(([id, n]) => ({ id, ...n }));
-}
 function allNotes() {
     return Object.entries(notesData)
         .map(([id, n]) => ({ id, ...n }))
@@ -2758,14 +2151,6 @@ const TOPIC_COLORS = { building:'#688642', learn:'#a87943', systems:'#8265a0', c
 function noteAccent(n) { return TOPIC_COLORS[((n && n.words) || [])[0]] || '#77749d'; }
 function noteExcerpt(html) { const m = (html || '').match(/<p>([\s\S]*?)<\/p>/); return m ? m[1].replace(/<[^>]*>/g, '') : ''; }
 function pad2(n) { return String(n).padStart(2, '0'); }
-function relatedWords(word) {
-    const d = wordData[word];
-    if (!d) return [];
-    const set = new Set(d.related || []);
-    Object.entries(wordData).forEach(([id, w]) => { if ((w.related || []).includes(word)) set.add(id); });
-    return [...set].filter(w => wordData[w] && w !== word).slice(0, 10);
-}
-
 // ---- icons ----
 const ICO = {
     logo: '<svg class="seal" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="7"/><g stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"><path d="M31 42a24 24 0 0 1 38 0"/><path d="M39 50.5a13 13 0 0 1 22 0"/></g><circle cx="50" cy="58" r="6" fill="currentColor"/><path d="M50 62 40 80h20z" fill="currentColor"/></svg>',
@@ -2794,7 +2179,6 @@ const ICO = {
 const NAV = [
     { to: '/', label: 'home', kj: 'ホーム' },
     { to: '/learn', label: 'writing', kj: '記録' },
-    { to: '/about', label: 'about', kj: '略歴' }
 ];
 const PRINCIPLES = [
     { icon: 'minimal', title: 'Minimal', body: 'Small footprint.<br>Zero dependencies<br>where possible.' },
@@ -2870,12 +2254,12 @@ const Home = {
   <div class="hero">
     <div class="hero-text">
       <div class="hero-kicker"><hr class="speedline"><span class="kj" aria-hidden="true">放送中</span><span class="tx">Introduction</span><hr class="speedline"></div>
-      <h1>Software engineer.<span class="l2">Building quiet systems.</span></h1>
+      <h1>Frontier systems researcher</h1>
       <p class="lede">I build small, focused tools and systems with a bias towards clarity, performance and control. Minimal by default. Auditable from source.</p>
       <div class="hero-links">
         <router-link to="/">View projects <span class="arr">&rarr;</span></router-link>
         <router-link to="/learn">Read my notes <span class="arr">&rarr;</span></router-link>
-        <router-link to="/about">About me <span class="arr">&rarr;</span></router-link>
+
       </div>
       <div class="quote-box">
         <span class="ln">Build with intent.</span>
@@ -2935,70 +2319,6 @@ const Home = {
 </div>`
 };
 
-const WordsIndex = {
-    computed: {
-        groups() {
-            const order = [['evergreen', 'Evergreen'], ['sprout', 'Sprout'], ['seed', 'Seed']];
-            return order.map(([stage, label]) => ({
-                stage, label,
-                items: Object.keys(wordData).filter(w => wordData[w].stage === stage).sort()
-            })).filter(g => g.items.length);
-        }
-    },
-    template: `
-<div class="page container">
-  <div class="page-kicker"><hr class="speedline"><span class="kj" aria-hidden="true">言葉</span><span class="tx">Vocabulary index</span><hr class="speedline"></div>
-  <h1 class="page-title">Words</h1>
-  <p class="page-intro">A small garden of concepts I keep returning to. Each one grows from a seed into something evergreen as I tend it.</p>
-  <div class="word-group" v-for="g in groups" :key="g.stage">
-    <div class="gh"><h3>{{ g.label }}</h3><span>{{ g.items.length }}</span></div>
-    <div class="word-flow">
-      <router-link v-for="w in g.items" :key="w" :to="'/words/' + w">{{ w }}</router-link>
-    </div>
-  </div>
-</div>`
-};
-
-const WordDetail = {
-    computed: {
-        wordId() { return this.$route.params.word; },
-        data() { return wordData[this.wordId] || null; },
-        related() { return relatedWords(this.wordId); },
-        notes() { return notesForWord(this.wordId); }
-    },
-    template: `
-<div class="page container">
-  <router-link to="/words" class="back-link"><span class="arr">&larr;</span> words</router-link>
-  <template v-if="data">
-    <h1 class="page-title">{{ wordId }}</h1>
-    <div class="meta-row">
-      <span class="badge" :class="data.stage">{{ data.stage }}</span>
-      <span>planted {{ fmtDate(data.planted) }}</span>
-      <span>tended {{ fmtDate(data.tended) }}</span>
-    </div>
-    <div class="blocks">
-      <div class="wblock" v-for="(b, i) in data.blocks" :key="i">
-        <h3>{{ b.title }}</h3>
-        <p v-if="b.text">{{ b.text }}</p>
-        <ul v-if="b.items"><li v-for="(it, j) in b.items" :key="j">{{ it }}</li></ul>
-      </div>
-    </div>
-    <div class="relate" v-if="related.length">
-      <h4>Related words</h4>
-      <div class="chips"><router-link class="chip" v-for="r in related" :key="r" :to="'/words/' + r">{{ r }}</router-link></div>
-    </div>
-    <div class="relate" v-if="notes.length">
-      <h4>Mentioned in</h4>
-      <div class="chips"><router-link class="chip" v-for="n in notes" :key="n.id" :to="'/learn/' + n.id">{{ n.title }}</router-link></div>
-    </div>
-  </template>
-  <template v-else>
-    <h1 class="page-title">Not found</h1>
-    <p class="page-intro">No word called &ldquo;{{ wordId }}&rdquo; grows here yet.</p>
-  </template>
-</div>`
-};
-
 const LearnIndex = {
     data() { return { q: (this.$route.query.q || '') + '', stage: (this.$route.query.stage || 'all') + '' }; },
     computed: {
@@ -3050,8 +2370,6 @@ const LearnIndex = {
     beforeUnmount() { window.removeEventListener('keydown', this.onKey); },
     template: `
 <div class="page container writing">
-  <div class="page-kicker"><span class="tx">Notes</span><span class="tx">Index / 01&ndash;{{ pad2(total) }}</span></div>
-  <h1 class="page-title">Writing</h1>
   <p class="page-intro">Notes on building and running software.</p>
   <router-link v-if="lead" class="w-lead" :to="'/learn/' + lead.id" :style="{ '--accent': lead.accent }">
     <span class="w-lead-label"><span>No. {{ pad2(lead.n) }} / latest</span><span>{{ fmtDate(lead.tended || lead.planted) }}</span></span>
@@ -3183,6 +2501,7 @@ const PROJECT_LINES = [
   { name: 'gromacs-metal', href: 'https://github.com/Lulzx/gromacs-metal', text: 'full-GPU PME for GROMACS on Apple Silicon through AdaptiveCpp\'s SYCL-to-Metal backend, with a VkFFT Metal bridge.' },
   { name: 'zpdf', href: 'https://github.com/Lulzx/zpdf', text: 'zero-copy PDF text extraction in Zig. Memory-mapped parsing with SIMD acceleration.' },
   { name: 'warpx-metal', href: 'https://github.com/Lulzx/warpx-metal', text: 'WarpX electromagnetic particle-in-cell simulations on the Apple Silicon GPU through an AdaptiveCpp SYCL Metal backend.' },
+  { name: 'bendc', href: 'https://github.com/Lulzx/bendc', text: 'A self-hosting compiler for Bend 2, written in Bend 2.' },
   { name: 'hvm', href: 'https://github.com/Lulzx/hvm', text: 'a Zig implementation of HVM, the Higher-Order Virtual Machine based on the interaction calculus.' },
   { name: 'arturo-compiler', href: 'https://github.com/Lulzx/arturo-compiler', text: 'a self-hosting compiler for Arturo, written in Arturo.' },
   { name: 'tacitj', href: 'https://github.com/Lulzx/tacitj', text: 'a self-hosting compiler for a tacit-leaning subset of J, written in J.' },
@@ -3254,7 +2573,7 @@ const PROJECT_LINES = [
 // ---- root: instruments in eight drawers ----
 const PROJECT_GROUPS = [
   { id: 'metal', kj: '金属', blurb: 'GPU computing on Apple Silicon', names: ['cuda-metal', 'box3d-metal', 'gromacs-metal', 'warpx-metal', 'VF64-metal', 'tiny-kernel', 'zeno', 'encept', 'subquadratic-sparse-attention'] },
-  { id: 'compilers', kj: '翻訳', blurb: 'Programming languages, compilers, and virtual machines', names: ['hvm', 'arturo-compiler', 'tacitj', 'WrenJIT', 'wasm-mquickjs', 'lulang', 'sectorc', 'tacit', 'beam.zig', 'zig-tvm'] },
+  { id: 'compilers', kj: '翻訳', blurb: 'Programming languages, compilers, and virtual machines', names: ['bendc', 'hvm', 'arturo-compiler', 'tacitj', 'WrenJIT', 'wasm-mquickjs', 'lulang', 'sectorc', 'tacit', 'beam.zig', 'zig-tvm'] },
   { id: 'synthesis', kj: '探索', blurb: 'Program synthesis, search, and planning', names: ['supsearch', 'ontogenesis', 'progen', 'solon', 'lulzfish', 'social-stockfish', 'latent-sokoban'] },
   { id: 'models', kj: '模型', blurb: 'Model training, inference, and evaluation', names: ['nn.zig', 'nabla', 'paragon', 'barunlm-35m-browser', 'rockylm', 'blaze-bpe', 'typed-inference', 'recall', 'ego-death', 'future'] },
   { id: 'simulation', kj: '模擬', blurb: 'plasma, cells, drones, a duck and one rat', names: ['helicon', 'driftmap', 'skein', 'microduck-backflip', 'life-sim', 'rat-runner', 'reality-fit', 'GeoPERSIST'] },
@@ -3268,7 +2587,7 @@ const SPECIMENS = {
   'hstrat-rs': ['strata', 0],
   'box3d-metal': ['box', 1], 'helium': ['workspace', 2], 'future': ['forecast', 3],
   'cuda-metal': ['bridge', 0], 'gromacs-metal': ['molecule', 1], 'warpx-metal': ['wave', 2], 'VF64-metal': ['pair', 3], 'tiny-kernel': ['chip', 4], 'zeno': ['pendulum', 5], 'encept': ['image', 6], 'subquadratic-sparse-attention': ['matrix', 7],
-  'hvm': ['tree', 0], 'arturo-compiler': ['loop', 1], 'tacitj': ['arrayfold', 2], 'WrenJIT': ['trace', 3], 'wasm-mquickjs': ['wasmmodule', 4], 'lulang': ['numerics', 5], 'sectorc': ['verify', 6], 'tacit': ['schedule', 7], 'beam.zig': ['mailboxes', 8], 'zig-tvm': ['stack', 9],
+  'bendc': ['tree', 2], 'hvm': ['tree', 0], 'arturo-compiler': ['loop', 1], 'tacitj': ['arrayfold', 2], 'WrenJIT': ['trace', 3], 'wasm-mquickjs': ['wasmmodule', 4], 'lulang': ['numerics', 5], 'sectorc': ['verify', 6], 'tacit': ['schedule', 7], 'beam.zig': ['mailboxes', 8], 'zig-tvm': ['stack', 9],
   'supsearch': ['searchpath', 3], 'ontogenesis': ['vocabulary', 5], 'progen': ['superposition', 2], 'solon': ['mdl', 3], 'lulzfish': ['chess', 0], 'social-stockfish': ['conversation', 1], 'latent-sokoban': ['grid', 2],
   'nn.zig': ['nodes', 1], 'nabla': ['curve', 0], 'paragon': ['parallel', 8], 'barunlm-35m-browser': ['window', 1], 'rockylm': ['sound', 2], 'blaze-bpe': ['tokens', 4], 'typed-inference': ['grammar', 1], 'recall': ['retrieval', 3], 'ego-death': ['rings', 4],
   'helicon': ['field', 0], 'driftmap': ['vortex', 1], 'skein': ['swarm', 2], 'microduck-backflip': ['duck', 0], 'life-sim': ['cell', 0], 'rat-runner': ['rat', 0], 'reality-fit': ['fit', 0], 'GeoPERSIST': ['terrain', 1],
@@ -3371,89 +2690,212 @@ function specimen(name, gi) {
   art = art.replaceAll(c, 'currentColor').replace(/fill="#[a-f0-9]{6}"/gi, 'fill="var(--specimen-fill, #e5e8df)"');
   return `<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="color:var(--specimen-ink, ${c})"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${art}</g></svg>`;
 }
+// Integer coordinates keep the skyline crisp at a range of screen sizes.
+function skyline(canvas) {
+  const w=canvas.width=Math.max(190,Math.round(canvas.clientWidth/2.5));
+  const h=canvas.height=Math.round(canvas.clientHeight*w/canvas.clientWidth);
+  const c=canvas.getContext('2d');
+  let seed=317;
+  const rand=n=>Math.floor(((seed=seed*16807%2147483647)/2147483647)*n);
+  function rect(x,y,a,b,color) {
+    c.fillStyle=color;
+    c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(a),Math.ceil(b));
+  }
+  const night='#0a0d20', gold='#ffcf92', rose='#ff8279';
+  const sky=c.createLinearGradient(0,0,0,h*.85);
+  ['#090d26','#202052','#54377d','#bb537f','#ff9065','#ffcd87'].forEach((v,i)=>sky.addColorStop(i/5,v));
+  rect(0,0,w,h,sky);
+  for(let i=0;i<w*.42;i++) {
+    const x=rand(w), y=rand(h*.56);
+    rect(x,y,1,1,i%3?'#ffffff80':gold);
+    if(i%17===0) { rect(x-1,y,3,1,'#ffead6');rect(x,y-2,1,5,'#ffffff90'); }
+  }
+  for(let i=0;i<45;i++){
+    const x=rand(w), y=h*(.38+rand(35)/100), size=rand(45)+8;
+    if(y<h*.59 && Math.abs(x-w/2)<w*.26)continue;
+    for(let j=0;j<7;j++)rect(x+rand(size)-size/2,y-rand(6),rand(size)+3,2+rand(3),y<h*.53?'#86509280':'#ffac8a70');
+    rect(x-size/2,y+1,size,1,'#ffcb9c90');
+  }
+  // Crescent
+  for(let y=-10;y<=10;y++)for(let x=-10;x<=10;x++)
+    if(x*x+y*y<=100 && (x-4)**2+(y+4)**2>90)rect(w*.82+x,h*.255+y,1,1,'#fff1bf');
+  // Three planes of apartment blocks, aerials and rooftop machinery.
+  const bands=[['#985179','#c66a7b'],['#473466','#654175'],['#1a1b40','#342854']];
+  bands.forEach(([wall,side],k)=>{
+    for(let x=-6;x<w;){
+      const width=6+rand(12+k*7), edge=Math.abs(x/w-.5)*2;
+      const y=Math.round(h*(.78+.055*k-.25*edge**2)-rand(h*.115));
+      rect(x,y,width,h,wall);
+      rect(x,y,width*.24,h,side);
+      rect(x+2,y-3,width*.54,3,wall);
+      if(rand(3)===0){
+        const tip=y-6-rand(14);
+        rect(x+4,tip,1,y-tip,wall);
+        rect(x+4,tip,1,1,rose);
+      }
+      for(let a=x+2;a<x+width-2;a+=3)for(let b=y+3;b<h;b+=4){
+        const light=rand(10);
+        if(light<5)rect(a,b,2,1+rand(2),[gold,rose,'#b89ce5','#ffb873','#ffedb4'][light]+(k?'df':'77'));
+      }
+      x+=width+rand(3);
+    }
+  });
+  // Lattice tower with illuminated observation decks.
+  const tx=Math.floor(w*.16), top=Math.floor(h*.285);
+  for(let y=0;y<h-top;y++){
+    const r=Math.floor((y/h)**2*42);
+    for(let x=-r;x<=r;x++)if(Math.abs(x)>=r-1 || (x+y)%7===0 || (x-y)%7===0 || y%9===0)
+      rect(tx+x,top+y,1,1,y<h*.32&&y%8<4?rose:night);
+  }
+  for(const [offset,r] of [[.15,4],[.31,8]]) {
+    rect(tx-r,top+h*offset,r*2+1,6,night);
+    rect(tx-r,top+h*offset+1,r*2+1,2,gold);
+  }
+  rect(tx-1,top-2,3,2,rose);
+  // Foreground power lines
+  for(const [a,b] of [[.054,.37],[.924,.47]]){
+    const x=Math.round(a*w),y=Math.round(b*h);
+    rect(x,y,3,h,night);
+    for(let j=0;j<2;j++){
+      rect(x-8,y+4+j*9,19,2,night);
+      for(let i=-6;i<=8;i+=7)rect(x+i,y+j*9,2,4,night);
+    }
+    for(let i=-x;i<w-x;i++){
+      const t=i/(w*(a<.5?.44:-.46));
+      if(t>.68)continue;
+      for(let j=0;j<3;j++){
+        const cable=u=>Math.floor(y+4+j*5+h*(u*(1.82+j*.18)-1.30*u*u));
+        const start=cable(t),end=cable(t+1/(w*(a<.5?.44:-.46)));
+        rect(x+i,Math.min(start,end),1,Math.abs(start-end)+1,night);
+      }
+    }
+  }
+  for(let x=0;x<w;){
+    const width=14+rand(42), y=h*(.91-rand(8)/100-.16*(2*x/w-1)**2);
+    rect(x,y,width,h,night);
+    rect(x+4,y-4,9,4,night);
+    for(let i=4;i<width-4;i+=5)if(rand(4)===0)rect(x+i,y+5,3,2,rand(2)?rose:gold);
+    x+=width;
+  }
+  rect(0,h*.95,w,h,night);
+}
+
+// Five hand-set bitmap letters.
+function pixelName() {
+  const glyphs=['11000 11000 11000 11000 11000 11000 01110','00000 00000 11011 11011 11011 11011 01111','11000 11000 11000 11000 11000 11000 01110','00000 00000 11111 00011 00110 01100 11111','00000 00000 11011 11011 01110 11011 11011'];
+  let d='';
+  glyphs.forEach((glyph,i)=>glyph.split(' ').forEach((row,y)=>[...row].forEach((bit,x)=>{
+    if(bit==='1')d+='M'+([0,5,11,16,22][i]+x)+' '+y+'h1v1h-1z';
+  })));
+  return '<svg viewBox="0 0 27 7" fill="currentColor" shape-rendering="crispEdges"><path d="'+d+'"/></svg>';
+}
+// Small cartridge illustrations. A shared ink outline ties the covers together.
+const coverColors=['#77f5bc','#ffb963','#ff839b','#ad98ff','#7acaff','#ffe778','#ea8be4','#69dbd9'];
+function cartridge(i) {
+  const colors=coverColors;
+  const ink='#111027', light='#fff8d7', color=colors[i];
+  const box=(x,y,w,h,c=ink)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  const run=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('');
+  let art='';
+  if(i===0) art=run(5,j=>box(8+j*4,2,2,28)+box(2,8+j*4,28,2))+box(5,5,22,22)+box(7,7,18,18,color)+box(9,9,14,14)+box(11,11,10,10,light)+box(13,13,6,6,color);
+  if(i===1) art=run(3,j=>box(4,4+j*8,24,8)+box(6,5+j*8,20,5,j?color:light)+box(8,7+j*8,9,1)+box(22,7+j*8,2,2));
+  if(i===2||i===4){
+    art=box(5,2,16,27)+box(21,8,5,21)+box(7,4,12,23,light)+box(18,10,6,17,light)+box(21,4,2,4)+box(23,6,2,2)+run(4,j=>box(9,12+j*3,12-j,1));
+    if(i===4)art+=box(15,14,12,12)+box(17,16,8,8,color)+box(18,17,4,2,light)+box(24,24,4,4)+box(27,27,3,3);
+    else art+=box(13,14,16,12)+box(15,16,12,8,color)+box(20,17,2,6)+box(18,19,6,2);
+  }
+  if(i===3)art=box(15,8,2,12)+box(6,14,20,2)+box(6,16,2,6)+box(24,16,2,6)+[[11,2],[2,20],[20,20]].map(([x,y])=>box(x,y,10,10)+box(x+2,y+2,6,6,light)+box(x+3,y+3,4,4,color)).join('');
+  if(i===5)art=run(3,k=>run(28,j=>box(j+2,8+k*7+Math.round(Math.sin(j*.4+k)*4),2,3)))+box(5,3,3,3,light)+box(24,26,3,3,light);
+  if(i===6)art=box(5,7,22,18)+box(7,9,18,14,color)+box(11,13,3,5)+box(18,13,3,5)+box(14,19,4,2)+box(15,3,2,5)+box(13,1,6,3)+box(2,12,3,9)+box(27,12,3,9);
+  if(i===7)art=box(4,4,24,24)+box(6,6,20,20,color)+run(4,k=>box(8+k*2,10+k*2,3,3)+box(8+k*2,20-k*2,3,3))+box(17,20,7,2);
+  return `<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">${art}</svg>`;
+}
 const ProjectsIndex = {
+  computed: {
+    results() {
+      const q=this.query.trim().toLowerCase();
+      return this.groups.filter(g=>!this.category || this.category===g.id)
+        .flatMap(g=>g.items).filter(p=>(p.name+' '+p.text).toLowerCase().includes(q));
+    }
+  },
   data() {
     const byName = Object.fromEntries(PROJECT_LINES.map(p => [p.name, p]));
     const seen = new Set();
     let serial = 0;
-    const shades = ['#435b35', '#755331', '#634a7c', '#365b73', '#30685e', '#795039', '#646126', '#555178'];
-    const groups = PROJECT_GROUPS.map((g, gi) => ({ ...g, color: shades[gi], items: g.names.filter(n => byName[n] && !seen.has(n) && seen.add(n)).map(n => ({ ...byName[n], serial: ++serial, drawing: specimen(n, gi) })) }));
+    const shades = coverColors;
+    const groups = PROJECT_GROUPS.map((g, gi) => ({ ...g, icon:cartridge([0,3,4,2,5,1,7,6][gi]), color: shades[[0,3,4,2,5,1,7,6][gi]], items: g.names.filter(n => byName[n] && !seen.has(n) && seen.add(n)).map(n => ({ ...byName[n], group:g.id, serial: ++serial, drawing: specimen(n, gi) })) }));
     const rest = PROJECT_LINES.filter(p => !seen.has(p.name));
-    if (rest.length) groups.push({ id: 'etc', kj: '他', blurb: 'the rest', items: rest.map(p => ({ ...p, serial: ++serial, drawing: specimen(p.name, 8) })) });
-    return { groups, count: PROJECT_LINES.length, activeGroup: groups[0].id, navigationOpen: false, inspected: null };
+    if (rest.length) groups.push({ id: 'etc', kj: '他', blurb: 'the rest', items: rest.map(p => ({ ...p, group:"etc", serial: ++serial, drawing: specimen(p.name, 8) })) });
+    const picks = [
+      ['cuda-metal', 'CUDA compiler and runtime for Apple Silicon'],
+      ['zs3', 'S3-compatible storage in Zig. Zero dependencies.'],
+      ['tinypdf', 'Minimal PDF creation library. <400 LOC, zero dependencies, makes real PDFs.'],
+      ['bendc', byName.bendc.text],
+      ['zpdf', 'Zero-copy PDF text extraction library written in Zig. High-performance, memory-mapped parsing with SIMD acceleration.'],
+      ['warpx-metal', 'WarpX electromagnetic PIC simulations on Apple Silicon GPU via AdaptiveCpp SYCL Metal backend']
+    ].map(([name,text],i) => ({ ...byName[name], text, cover:cartridge(i) }));
+    return { picks, groups, colors:shades, logo:pixelName(), category:'', query:'' };
   },
   methods: {
     number(n) { return String(n).padStart(2, '0'); },
-    inspect(p, g) { this.inspected = p ? { name: p.name, text: p.text, group: g.id } : null; }
+    reset() { this.query=''; this.category=''; }
   },
   mounted() {
-    this.sectionObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) this.activeGroup = entry.target.id.slice(6);
-    }, { rootMargin: '-60px 0px -65% 0px', threshold: 0 });
-    this.$el.querySelectorAll('.cab-section').forEach(section => this.sectionObserver.observe(section));
-    // Mechanisms only run while their drawing is on screen.
-    this.liveObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) entry.target.classList.toggle('is-live', entry.isIntersecting);
-    }, { rootMargin: '120px 0px' });
-    this.$el.querySelectorAll('.cab-mini, .cab-card').forEach(el => this.liveObserver.observe(el));
-    // Power-on: the overview draws itself once on arrival.
-    const overview = this.$el.querySelector('.cab-overview');
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      overview.classList.add('cab-boot');
-      this.bootTimer = setTimeout(() => overview.classList.remove('cab-boot'), 2500);
-    }
+    this.resize = new ResizeObserver(() => { skyline(this.$refs.city); skyline(this.$refs.horizon); });
+    this.resize.observe(this.$refs.city);
+    if(location.hash) this.$nextTick(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
   },
-  beforeUnmount() { this.sectionObserver?.disconnect(); this.liveObserver?.disconnect(); clearTimeout(this.bootTimer); },
+  beforeUnmount() { this.resize.disconnect(); },
   template: `
-<div class="cabinet" @keydown.esc="navigationOpen = false">
-  <header class="cab-top">
-    <button class="cab-menu-button" @click="navigationOpen = !navigationOpen" :aria-expanded="navigationOpen" aria-controls="cab-navigation">{{ navigationOpen ? 'Close −' : 'Menu +' }}</button>
-    <nav id="cab-navigation" v-show="navigationOpen" aria-label="Main navigation" @click="navigationOpen = false"><router-link to="/">home</router-link><router-link to="/learn">writing</router-link><router-link to="/about">about</router-link><a href="/gallery/">gallery</a><a href="https://github.com/Lulzx" target="_blank" rel="noopener">github ↗</a><button class="theme-toggle" @click="$root.toggleTheme()" :aria-label="$root.dark ? 'Switch to light theme' : 'Switch to dark theme'" v-html="$root.dark ? ICO.sun : ICO.moon"></button></nav>
-  </header>
-  <div class="cab-hero">
-    <div class="cab-overview" aria-label="Overview of all projects">
-      <div class="cab-overview-head"><h1>Projects</h1><p class="cab-byline"><b>lulzx</b><span>Software engineer. Building quiet systems.</span></p><span class="cab-meta">Index / 01–{{ count }}</span></div>
-      <div v-for="(g, gi) in groups" :key="g.id" class="cab-drawer" :style="{ '--group-color': g.color }">
-        <a :href="'#group-' + g.id" class="cab-drawer-name">{{ g.id }}</a>
-        <div class="cab-miniatures"><a v-for="(p, pi) in g.items" :key="p.name" :href="'#project-' + p.name" class="cab-mini" :aria-label="p.name" :style="{ '--boot': (gi * 90 + pi * 45) + 'ms' }" @mouseenter="inspect(p, g)" @focus="inspect(p, g)" @mouseleave="inspect(null)" @blur="inspect(null)"><span class="cab-mini-drawing" v-html="p.drawing"></span><span class="cab-mini-name" aria-hidden="true">{{ p.name }}</span></a></div>
-        <span class="cab-count">{{ number(g.items.length) }}</span>
-      </div>
-      <div class="cab-inspect" aria-live="polite"><span class="cab-inspect-name">{{ inspected ? inspected.name : '' }}</span><span class="cab-inspect-text">{{ inspected ? inspected.text : '' }}</span><span class="cab-inspect-category">{{ inspected ? inspected.group : '' }}</span></div>
+<div class="night">
+  <div class="opening">
+  <header class="sky">
+    <canvas ref="city" aria-hidden="true"></canvas>
+    <div class="starlight" aria-hidden="true">
+      <i v-for="([x,y],i) in [[8,18],[21,11],[26,34],[39,17],[59,12],[71,23],[89,14],[94,31]]" :key="i" :style="{left:x+'%',top:y+'%',animationDelay:(-i*1.37)+'s'}"></i>
     </div>
-  </div>
-  <nav class="cab-index" aria-label="Project categories"><a v-for="g in groups" :key="g.id" :href="'#group-' + g.id" :style="{ '--group-color': g.color }" :class="{ 'is-current': activeGroup === g.id }" :aria-current="activeGroup === g.id ? 'location' : undefined" @click="activeGroup = g.id">{{ g.id }}<sup>{{ number(g.items.length) }}</sup></a></nav>
-  <section v-for="(g, gi) in groups" :key="g.id" :id="'group-' + g.id" class="cab-section" :style="{ '--group-color': g.color }" :aria-labelledby="'heading-' + g.id">
-    <div class="cab-section-head"><span class="cab-id">{{ number(gi + 1) }}</span><div><h2 :id="'heading-' + g.id">{{ g.id }}<span class="kj" aria-hidden="true">{{ g.kj }}</span></h2><p>{{ g.blurb }}</p></div><span class="cab-count">{{ number(g.items.length) }} projects</span></div>
-    <div class="cab-grid">
-      <a v-for="p in g.items" :key="p.name" :id="'project-' + p.name" class="cab-card" :href="p.href" target="_blank" rel="noopener" :aria-labelledby="'title-' + p.name">
-        <div class="cab-plate-label" aria-hidden="true"><span>{{ number(p.serial) }} / {{ g.id }}</span><span class="cab-arrow">↗</span></div>
-        <div class="cab-specimen" v-html="p.drawing"></div>
-        <h3 :id="'title-' + p.name">{{ p.name }}</h3><p>{{ p.text }}</p>
+    <nav aria-label="Main navigation">
+      <a href="#projects">Projects</a><router-link to="/learn">Writing</router-link><a href="/gallery/">Gallery</a>
+      <button @click="$root.toggleTheme()" :aria-label="$root.dark?'Switch to light':'Switch to dark'" v-html="$root.dark?ICO.sun:ICO.moon"></button>
+    </nav>
+    <h1 aria-label="lulzx" v-html="logo"></h1>
+    <p>Frontier systems researcher</p>
+  </header>
+  <section class="pinned">
+    <div class="night-title"><h2>Pinned</h2><a href="https://github.com/Lulzx" target="_blank" rel="noopener">GitHub ↗</a></div>
+    <div class="shelf">
+      <a v-for="(p,i) in picks" :key="p.name" :href="p.href" target="_blank" rel="noopener" :style="{'--paint':colors[i]}" :title="p.text" :aria-label="p.name+' – '+p.text">
+        <div class="cover"><span>{{ number(i+1) }}</span><span>↗</span><div v-html="p.cover"></div></div>
+        <strong>{{ p.name }}</strong>
       </a>
     </div>
   </section>
-  <footer class="cab-end"><span>More projects on <a href="https://github.com/Lulzx" target="_blank" rel="noopener">github.com/Lulzx ↗</a></span><a href="#main">Back to the top ↑</a></footer>
-</div>`
-};
-
-const About = {
-    template: `
-<div class="page container about-page">
-  <div class="about-stamp" aria-hidden="true">&#38745;</div>
-  <div class="page-kicker"><hr class="speedline"><span class="kj" aria-hidden="true">略歴</span><span class="tx">About</span><hr class="speedline"></div>
-  <h1 class="page-title">About</h1>
-  <article class="prose">
-    <p>I'm a software engineer who likes building small things that work. Developer tools, ML inference on Apple Silicon, information retrieval, and automation that quietly does its job.</p>
-    <p>My bias is towards <em>clarity, performance and control</em>. I'd rather understand a hundred lines completely than depend on a thousand I don't. Most of what I ship is minimal by default and auditable from source.</p>
-    <p>Most of what I know about reliable systems I learned the slow way: shipping Telegram bots that had to survive timeouts, garbage input, and 3am out-of-memory crashes. Build for failure and the happy path takes care of itself.</p>
-    <h2>How I work</h2>
-    <p>Start simple. Ship small. Leave room to think. A single VPS, a reverse proxy, and a bash script can take you surprisingly far before you need anything fancier.</p>
-    <h2>Elsewhere</h2>
-    <p>Code lives on <a href="https://github.com/Lulzx" target="_blank" rel="noopener">GitHub</a>. Notes live in the <router-link to="/learn">writing</router-link> section. Concepts I keep returning to are tended in the <router-link to="/words">words</router-link> garden.</p>
-    <div class="colophon">
-      <p style="color:var(--muted);font-size:.92rem">This site is written in HTML, CSS, and Vue, with no build step.</p>
+  </div>
+  <section id="projects" class="library">
+    <div class="night-title"><h2>Projects <sup aria-live="polite">{{ results.length }}</sup></h2>
+      <input type="search" v-model="query" placeholder="Search projects" aria-label="Search projects">
     </div>
-  </article>
+    <div class="filters" role="group" aria-label="Project categories">
+      <button :aria-pressed="!category" @click="category=''">All</button>
+      <button v-for="g in groups" :key="g.id" :aria-pressed="category===g.id" @click="category=g.id">{{ g.id }}</button>
+    </div>
+    <div v-if="!results.length" class="empty">No matching projects. <button @click="reset">Clear filters</button></div>
+    <section v-for="g in groups" :key="g.id" v-show="results.some(p=>p.group===g.id)" :id="'group-'+g.id" class="collection" :style="{'--paint':g.color}">
+      <div class="genre"><div class="genre-icon" v-html="g.icon"></div><h3>{{ g.id }}</h3><p>{{ g.blurb }}</p></div>
+      <div>
+        <a v-for="p in results.filter(p=>p.group===g.id)" :key="p.name" :id="'project-'+p.name" class="entry" :href="p.href" target="_blank" rel="noopener">
+          <span class="glyph" aria-hidden="true" v-html="p.drawing"></span>
+          <div><strong>{{ p.name }}</strong><p>{{ p.text }}</p></div><span>↗</span>
+        </a>
+      </div>
+    </section>
+  </section>
+  <div class="last-light" aria-hidden="true"><canvas ref="horizon"></canvas></div>
+  <footer class="afterhours">
+    <div v-html="logo" aria-label="lulzx"></div>
+    <router-link to="/learn">Writing</router-link>
+    <a href="https://github.com/Lulzx">More projects on github.com/Lulzx ↗</a><a href="#main">Back to the top ↑</a>
+  </footer>
 </div>`
 };
 
@@ -3550,9 +2992,10 @@ const App = {
         window.removeEventListener('keydown', this.onEsc);
     },
     template: `
-<div>
+<div :class="{journal: $route.path.startsWith('/learn')}">
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" :class="{ scrolled }">
+  <nav v-if="$route.path.startsWith('/learn')" class="trail" aria-label="Main navigation"><a href="/">lulzx</a><a href="/learn">Writing</a><a href="/gallery/">Gallery</a><a href="https://github.com/Lulzx">GitHub ↗</a><button @click="toggleTheme" :aria-label="dark?'Switch to light':'Switch to dark'">{{ dark?'◐':'◑' }}</button></nav>
+  <header v-else class="site-header" :class="{ scrolled }">
     <div class="container header-inner">
 
       <div class="nav-wrap">
@@ -3567,12 +3010,16 @@ const App = {
   </header>
 
   <main id="main">
+    <div v-if="$route.path.startsWith('/learn')" class="woods" :class="{compact:$route.params.noteId}">
+      <h1 v-if="!$route.params.noteId" aria-label="Writing"></h1>
+    </div>
     <router-view v-slot="{ Component }">
       <transition name="page" mode="out-in"><component :is="Component" /></transition>
     </router-view>
   </main>
 
-  <footer class="site-footer">
+  <footer v-if="$route.path.startsWith('/learn')" class="trail-end"><a href="/">Projects</a><a href="/learn">Writing</a><a href="/contact">Contact</a><a href="#main">Top ↑</a></footer>
+  <footer v-else class="site-footer">
     <div class="container">
       <div class="footer-sign"><span class="kj" aria-hidden="true">放送終了</span><span class="en">End of broadcast</span></div>
       <div class="footer-inner">
@@ -3585,20 +3032,11 @@ const App = {
           <h4><span class="kj" aria-hidden="true">案内</span>Explore</h4>
           <router-link to="/">projects</router-link>
           <router-link to="/learn">learn</router-link>
-          <router-link to="/about">about</router-link>
+
           <router-link to="/contact">contact</router-link>
           <router-link to="/privacy">privacy</router-link>
           <router-link to="/developers">developers</router-link>
           <a href="/gallery/">gallery</a>
-        </div>
-        <div class="fcol">
-          <h4><span class="kj" aria-hidden="true">主題</span>Topics</h4>
-          <router-link to="/words/systems">systems</router-link>
-          <router-link to="/words/minimal">minimal</router-link>
-          <router-link to="/words/computation">computation</router-link>
-          <router-link to="/words/cognition">cognition</router-link>
-          <router-link to="/words/principles">principles</router-link>
-          <router-link to="/words/learn">learn</router-link>
         </div>
         <div class="fcol">
           <h4><span class="kj" aria-hidden="true">他所</span>Elsewhere</h4>
@@ -3620,13 +3058,10 @@ const App = {
 const routes = [
     { path: '/', component: ProjectsIndex },
     { path: '/landing', component: Home },
-    { path: '/words', component: WordsIndex },
-    { path: '/words/:word', component: WordDetail },
     { path: '/projects', redirect: '/' },
     { path: '/learn', component: LearnIndex, alias: '/learn/' },
     { path: '/learn/:noteId', component: NoteDetail },
     { path: '/notes/:noteId', redirect: to => '/learn/' + to.params.noteId },
-    { path: '/about', component: About },
     { path: '/contact', component: Contact },
     { path: '/privacy', component: Privacy },
     { path: '/developers', component: Developers },
@@ -3636,7 +3071,7 @@ const router = createRouter({
     history: createWebHistory(),
     routes,
     linkActiveClass: 'rl-active',
-    scrollBehavior(to, from, savedPosition) { return savedPosition || { top: 0 }; }
+    scrollBehavior(to, from, savedPosition) { return savedPosition || (to.path === from.path ? false : { top: 0 }); }
 });
 
 // per-route document titles
@@ -3647,11 +3082,7 @@ router.afterEach((to) => {
     if (to.params.noteId) {
         const n = notesData[to.params.noteId];
         t = n ? n.title : 'Not found';
-    } else if (to.params.word) {
-        t = to.params.word;
-    } else if (to.path.startsWith('/words')) t = 'words';
-    else if (to.path.startsWith('/learn')) t = 'writing';
-    else if (to.path.startsWith('/about')) t = 'about';
+    } else if (to.path.startsWith('/learn')) t = 'writing';
     else if (to.path.startsWith('/contact')) t = 'contact';
     else if (to.path.startsWith('/privacy')) t = 'privacy';
     else if (to.path.startsWith('/developers')) t = 'developer resources';

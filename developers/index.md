@@ -12,7 +12,6 @@ lulzx is a personal software engineering site and public digital garden. It does
 ## Content routes
 
 - Notes: `https://lulzx.com/learn/<id>`
-- Words: `https://lulzx.com/words/<id>`
 - Projects: `https://lulzx.com/projects`
 
 ## Integration boundary

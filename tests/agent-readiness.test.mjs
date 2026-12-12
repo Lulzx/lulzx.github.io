@@ -24,8 +24,6 @@ function mockOrigin(overrides = {}) {
     '/index.md': new Response('# Markdown home', { status: 200, headers: { 'Content-Type': 'text/plain' } }),
     '/landing': new Response('fallback shell', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
     '/projects.md': new Response('# Markdown projects', { status: 200, headers: { 'Content-Type': 'text/plain' } }),
-    '/about': new Response('<h1>About</h1>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
-    '/about/index.md': new Response('# About', { status: 200, headers: { 'Content-Type': 'text/plain' } }),
     '/projects': new Response('fallback shell', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
   };
   const table = { ...defaults, ...overrides };
@@ -40,7 +38,7 @@ test('raw homepage has meaningful JavaScript-free content and one H1', () => {
   const html = read('index.html');
   const withoutScripts = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   const raw = visibleText(html);
-  assert.match(withoutScripts, /<h1>Software engineer\./);
+  assert.match(withoutScripts, /<h1>Frontier systems researcher/);
   assert.equal((withoutScripts.match(/<h1\b/gi) || []).length, 1);
   assert.ok(raw.length >= 500, `only ${raw.length} visible characters`);
   assert.ok(raw.length / Buffer.byteLength(html) >= 0.05, `content efficiency is ${(100 * raw.length / Buffer.byteLength(html)).toFixed(2)}%`);
@@ -62,7 +60,7 @@ test('homepage exposes complete Person, Organization, and WebSite JSON-LD', () =
 });
 
 test('trust and developer pages have canonical titles, H1s, and 500+ text characters', () => {
-  for (const route of ['about', 'contact', 'privacy', 'developers']) {
+  for (const route of ['contact', 'privacy', 'developers']) {
     const html = read(`${route}/index.html`);
     assert.match(html, /<title>[A-Za-z][^<]{0,24}<\/title>/, `${route} needs a short plain title`);
     assert.equal((html.match(/<h1\b/gi) || []).length, 1, `${route} must have one H1`);
@@ -76,22 +74,24 @@ test('llms.txt gives specific when-to-use and access guidance', () => {
   assert.match(llms, /^# lulzx$/m);
   assert.match(llms, /^## When to use this site$/m);
   assert.match(llms, /^## How agents should access it$/m);
-  for (const path of ['/developers', '/sitemap.xml', '/about', '/contact', '/privacy']) assert.ok(llms.includes(path));
+  for (const path of ['/developers', '/sitemap.xml', '/contact', '/privacy']) assert.ok(llms.includes(path));
 });
 
 test('sitemap is valid in shape and covers every public content page', () => {
   const xml = read('sitemap.xml');
   assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
   assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
-  for (const route of ['/', '/landing', '/about', '/contact', '/privacy', '/developers', '/projects', '/learn', '/words', '/gallery/']) {
+  for (const route of ['/', '/landing', '/contact', '/privacy', '/developers', '/projects', '/learn', '/gallery/']) {
     assert.ok(xml.includes(`<loc>https://lulzx.com${route}</loc>`), `missing ${route}`);
   }
-  for (const dir of ['learn', 'words']) {
+  for (const dir of ['learn']) {
     const ids = readdirSync(new URL(`${dir}/`, root)).filter(name => name.endsWith('.html') && name !== 'index.html').map(name => name.slice(0, -5));
     for (const id of ids) assert.ok(xml.includes(`<loc>https://lulzx.com/${dir}/${id}</loc>`), `missing ${dir}/${id}`);
   }
   const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)];
-  assert.ok(urls.length > 60);
+  const notes = readdirSync(new URL('learn/', root)).filter(name => name.endsWith('.html') && name !== 'index.html');
+  assert.equal(urls.length, notes.length + 8);
+  assert.doesNotMatch(xml, /lulzx\.com\/(about|words)\b/);
   for (const [, entry] of urls) assert.match(entry, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
 });
 
@@ -99,7 +99,7 @@ test('generated SPA copies and Markdown siblings stay complete', () => {
   const index = read('index.html');
   assert.equal(read('404.html'), index);
   assert.equal(read('learn/index.html'), index);
-  for (const dir of ['learn', 'words']) {
+  for (const dir of ['learn']) {
     const html = readdirSync(new URL(`${dir}/`, root)).filter(name => name.endsWith('.html') && name !== 'index.html');
     for (const name of html) {
       const markdown = read(`${dir}/${name.slice(0, -5)}.md`);
