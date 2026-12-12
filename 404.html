@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lulzx</title>
-<meta name="description" content="Lulzx&#39;s homepage">
+<meta name="description" content="A digital garden of small tools, systems experiments, field notes and photographs by lulzx.">
 <meta name="theme-color" content="#EFEEEA">
 <meta property="og:title" content="Lulzx">
-<meta property="og:description" content="Lulzx&#39;s homepage">
+<meta property="og:description" content="A digital garden of small tools, systems experiments, field notes and photographs by lulzx.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lulzx.com/">
 <meta name="twitter:card" content="summary">
@@ -867,12 +867,12 @@ html.dark .cab-specimen svg, html.dark .cab-mini svg { filter:brightness(1.35); 
 @media(prefers-reduced-motion:reduce) { .night svg * { animation:none!important; } .shelf a { transition:none; } }
 </style>
 <link rel="stylesheet" href="/assets/journal.css?v=cc38066404">
-<link rel="stylesheet" href="/assets/pixel.css?v=8334d16ba7">
+<link rel="stylesheet" href="/assets/pixel.css?v=fef45130ab">
 </head>
 <body>
 <div id="app"><!-- AGENT_SSR_START -->
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="container header-inner"><div class="nav-wrap"><nav class="nav"><a href="/"><span class="en">projects</span></a><a href="/learn"><span class="en">learn</span></a><a href="/gallery/"><span class="en">gallery</span></a></nav></div></div></header>
+<header class="site-header"><div class="container header-inner"><div class="nav-wrap"><nav class="nav"><a href="/"><span class="en">projects</span></a><a href="/learn"><span class="en">learn</span></a><a href="/story/"><span class="en">story</span></a><a href="/gallery/"><span class="en">gallery</span></a></nav></div></div></header>
 <main id="main">
   <section class="section container"><div class="head-row"><h2>Projects</h2></div><p class="page-intro">Compilers, simulations, and tools by lulzx.</p><div class="ssr-projects"><p><a href="https://github.com/Lulzx/cuda-metal">cuda-metal</a>: CUDA compiler and runtime for Apple Silicon: it compiles and runs CUDA kernels on the M-series GPU.</p>
   <p><a href="https://github.com/Lulzx/box3d-metal">box3d-metal</a>: a Metal compute backend for Box3D on Apple Silicon, packaged as a reproducible overlay with tests and benchmarks.</p>
@@ -2372,6 +2372,8 @@ const LearnIndex = {
     template: `
 <div class="page container writing">
   <p class="page-intro">Notes on building and running software.</p>
+  <Garden v-if="!filtering"></Garden>
+  <p class="growth">Seeds are ideas I’m trying out. Sprouts are taking shape. Evergreens are notes I keep coming back to.</p>
   <router-link v-if="lead" class="w-lead" :to="'/learn/' + lead.id" :style="{ '--accent': lead.accent }">
     <span class="w-lead-label"><span>No. {{ pad2(lead.n) }} / latest</span><span>{{ fmtDate(lead.tended || lead.planted) }}</span></span>
     <span class="w-lead-body">
@@ -2404,11 +2406,12 @@ const LearnIndex = {
 };
 
 const NoteDetail = {
-    data() { return { notesData, progress: 0 }; },
+    data() { return { paths, notesData, progress: 0 }; },
     computed: {
         noteId() { return this.$route.params.noteId; },
         note() { return notesData[this.noteId] || null; },
         rt() { return this.note ? readingTime(this.note.content) : 0; },
+        incoming() { return allNotes().filter(n=>(n.relatedNotes||[]).includes(this.noteId) && !this.related.includes(n.id)); },
         related() { return (this.note && this.note.relatedNotes || []).filter(id => notesData[id]); },
         accent() { return noteAccent(this.note); },
         num() { const list = allNotes(); return list.length - list.findIndex(n => n.id === this.noteId); },
@@ -2476,6 +2479,10 @@ const NoteDetail = {
       <span class="stage-glyph fine" :class="note.stage" aria-hidden="true"></span>
       <span><strong>{{ note.stage }}</strong><span>planted {{ fmtDate(note.planted) }}<template v-if="note.tended && note.tended !== note.planted"> &middot; tended {{ fmtDate(note.tended) }}</template></span></span>
     </div>
+    <nav class="connections" aria-label="Garden paths">
+      <a v-for="p in paths.filter(t=>t.notes.includes(noteId))" :href="'/#path-'+p.id">{{p.question}} →</a>
+      <router-link v-for="n in incoming" :to="'/learn/'+n.id">Linked from · {{n.title}}</router-link>
+    </nav>
     <div class="relate" v-if="related.length">
       <h4>Related notes</h4>
       <div class="chips"><router-link class="chip" v-for="id in related" :key="id" :to="'/learn/' + id">{{ notesData[id].title }}</router-link></div>
@@ -2811,6 +2818,83 @@ function cartridge(i) {
   if(i===7)art=box(4,4,24,24)+box(6,6,20,20,color)+run(4,k=>box(8+k*2,10+k*2,3,3)+box(8+k*2,20-k*2,3,3))+box(17,20,7,2);
   return `<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">${art}</svg>`;
 }
+// Each note can grow in more than one part of the garden.
+const paths = [
+  ['tiny','Small tools','How much code does a PDF need?',
+   'The whole PDF writer fits in under 400 lines of TypeScript. I can read tinypdf in one sitting, from the first function call down to the last byte of the file. Going the other way, zpdf reads the text straight out of a mapped file.',
+   'tinypdf zpdf tinydocx','the-100-line-rule do-it-yourself one-file minimal-software simplicity-debt delete-your-code worse-is-better',8],
+  ['metal','Local computing','What fits on my laptop?',
+   'I expected a compromise when I started moving models to the M1. Then I saw how much time I’d been spending copying tensors. The CPU and GPU on my desk already shared the same memory. That changes which problems I can bring home.',
+   'cuda-metal VF64-metal warpx-metal','apple-silicon speed-is-a-feature beginner-again',9],
+  ['agents','Memory','What survives the next run?',
+   'I used to carry the context from one prompt to the next by hand. A log gives the next run something to read. In memo, I keep the history in one file and build the current view from it.',
+   'memo caplock ubrowser','loops overnight git-small tools-shape-thinking',0],
+  ['compilers','Languages','Can a compiler compile itself?',
+   'Writing a compiler in its own language gives me a demanding first program. The next version of bendc has to read the same Bend 2 code I used to write it. A missing feature can get in the way of writing the compiler itself.',
+   'bendc sectorc WrenJIT','read-the-source types-are-docs naming api-first rust-changed-my-brain',8],
+  ['models','Learning','Can I write the weights by hand?',
+   'I wrote every weight in a digit recognizer. When it got a digit wrong I could go back to the shape I’d described badly. In nn.zig I can follow the other route and watch training change the weights.',
+   'nn.zig nabla','weight-space-mnist learn-by-building debugging',10],
+  ['storage','Data','Where did the time go?',
+   'A version string only needs parsing once. A PDF already has its bytes in a file. Before I speed up a loop I like to see which trips through it I can skip.',
+   'zpdf zs3 walsync','semver-30x-faster cache-everything speed-is-a-feature one-vps boring-tech',8],
+  ['synthesis','Search','What if checking is easier than writing?',
+   'Give me a way to check an answer and I can start looking for programs that produce it. In supsearch the benchmark brings its own checker. That gives the search a place to stop.',
+   'supsearch progen','learn-by-building fail-loudly debugging',10],
+  ['simulation','Simulation','How do I know a backflip worked?',
+   'A single good landing makes a nice clip. With MicroDuck I can run the task again and evaluate the result. That second run is where I get to ask what the robot actually learned.',
+   'microduck-backflip rat-runner helicon','debugging fail-loudly rewrite-it',10],
+  ['life','Off screen','How did a bot turn into a job?',
+   'My first job came from a Telegram bot I built for fun. Someone could talk to it. That was enough to start a conversation. I still like putting a working thing at the other end of a link.',
+   'telekit','side-projects telegram-bots seven-years india remote-from-india burnout no-meetings shipping-fast',3]
+].map(([id,label,question,body,projects,notes,chapter],i)=>({
+  id,label,question,body,chapter,projects:projects.split(' '),notes:notes.split(' '),i
+}));
+
+const Garden = {
+  data() { return { paths, notesData, selected:0 }; },
+  computed: {
+    branch() { return paths[this.selected]; },
+    illustration() { return cartridge([7,0,6,3,4,1,2,5,6][this.selected]); },
+    paint() { return coverColors[this.selected%8]; }
+  },
+  mounted() {
+    this.follow = () => {
+      const i = paths.findIndex(p=>location.hash==='#path-'+p.id);
+      if(i>=0) {
+        this.selected=i;
+        this.$nextTick(()=>this.$el.scrollIntoView());
+      }
+    };
+    this.follow();
+    window.addEventListener('hashchange',this.follow);
+  },
+  beforeUnmount() { window.removeEventListener('hashchange',this.follow); },
+  template: `
+<section class="grove" id="garden" :style="{'--bloom':paint}">
+  <div class="branches" role="group" aria-label="Explore by subject">
+    <button v-for="p in paths" :key="p.id" :aria-pressed="p.i===selected" @click="selected=p.i; $router.replace({query:$route.query,hash:'#path-'+p.id})">{{p.label}}</button>
+  </div>
+  <div aria-live="polite"><div class="branch" :key="branch.id">
+    <div class="branch-story">
+      <div class="branch-art" v-html="illustration"></div>
+      <h2>{{branch.question}}</h2>
+      <p>{{branch.body}}</p>
+      <div class="sources">
+        <a v-for="name in branch.projects" :href="'/#project-'+name">{{name}} ↓</a>
+      </div>
+    </div>
+    <div class="bough">
+      <router-link v-for="id in branch.notes" :key="id" :to="'/learn/'+id">
+        <img alt="" :src="'/assets/'+notesData[id].stage+'.svg'">{{notesData[id].title}}<small>{{notesData[id].stage}}</small>
+      </router-link>
+      <a v-if="branch.chapter" :href="'/story/#era-'+pad2(branch.chapter)">My story · Chapter {{pad2(branch.chapter)}} →</a>
+      <a v-if="branch.id==='life'" href="/gallery/">My travel scrapbook →</a>
+    </div>
+  </div></div>
+</section>`
+};
+
 const ProjectsIndex = {
   computed: {
     results() {
@@ -2827,6 +2911,14 @@ const ProjectsIndex = {
     const groups = PROJECT_GROUPS.map((g, gi) => ({ ...g, icon:cartridge([0,3,4,2,5,1,7,6][gi]), color: shades[[0,3,4,2,5,1,7,6][gi]], items: g.names.filter(n => byName[n] && !seen.has(n) && seen.add(n)).map(n => ({ ...byName[n], group:g.id, serial: ++serial, drawing: specimen(n, gi) })) }));
     const rest = PROJECT_LINES.filter(p => !seen.has(p.name));
     if (rest.length) groups.push({ id: 'etc', kj: '他', blurb: 'the rest', items: rest.map(p => ({ ...p, group:"etc", serial: ++serial, drawing: specimen(p.name, 8) })) });
+    const questions = [
+      'Can CUDA code run on a Mac?',
+      'How little does an S3 server need?',
+      'What makes a file a PDF?',
+      'Can Bend compile Bend?',
+      'Can I read text without copying the file?',
+      'Can a laptop simulate plasma?'
+    ];
     const picks = [
       ['cuda-metal', 'CUDA compiler and runtime for Apple Silicon'],
       ['zs3', 'S3-compatible storage in Zig. Zero dependencies.'],
@@ -2834,8 +2926,8 @@ const ProjectsIndex = {
       ['bendc', byName.bendc.text],
       ['zpdf', 'Zero-copy PDF text extraction library written in Zig. High-performance, memory-mapped parsing with SIMD acceleration.'],
       ['warpx-metal', 'WarpX electromagnetic PIC simulations on Apple Silicon GPU via AdaptiveCpp SYCL Metal backend']
-    ].map(([name,text],i) => ({ ...byName[name], text, cover:cartridge(i) }));
-    return { pets:0, picks, groups, colors:shades, logo:pixelName(), category:'', query:'' };
+    ].map(([name,text],i) => ({ ...byName[name], text, question:questions[i], cover:cartridge(i) }));
+    return { paths, pets:0, picks, groups, colors:shades, logo:pixelName(), category:'', query:'' };
   },
   methods: {
     number(n) { return String(n).padStart(2, '0'); },
@@ -2844,9 +2936,14 @@ const ProjectsIndex = {
   mounted() {
     this.resize = new ResizeObserver(() => { skyline(this.$refs.city); skyline(this.$refs.horizon); });
     this.resize.observe(this.$refs.city);
-    if(location.hash) this.$nextTick(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
+    this.jump = () => {
+      if(location.hash.startsWith('#project-')) this.reset();
+      this.$nextTick(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
+    };
+    if(location.hash) this.jump();
+    window.addEventListener('hashchange',this.jump);
   },
-  beforeUnmount() { this.resize.disconnect(); },
+  beforeUnmount() { window.removeEventListener('hashchange',this.jump); this.resize.disconnect(); },
   template: `
 <div class="night">
   <div class="opening">
@@ -2856,20 +2953,25 @@ const ProjectsIndex = {
       <i v-for="([x,y],i) in [[8,18],[21,11],[26,34],[39,17],[59,12],[71,23],[89,14],[94,31]]" :key="i" :style="{left:x+'%',top:y+'%',animationDelay:(-i*1.37)+'s'}"></i>
     </div>
     <div class="rail" aria-hidden="true"></div>
+    <div class="meadow" aria-hidden="true"><i v-for="n in 82" :style="{left:((n*37)%101)+'%',height:(12+(n*13)%29+Math.pow(Math.abs(((n*37)%101)-50)/50,4)*54)+'%',animationDelay:-n*.37+'s'}"></i></div>
     <button class="cat" aria-label="Pet the cat" @click="pets++"><i v-if="pets" :key="pets" aria-hidden="true"></i></button>
     <nav aria-label="Main navigation">
-      <a href="#projects">Projects</a><router-link to="/learn">Writing</router-link><a href="/gallery/">Gallery</a>
+      <a href="#garden">Garden</a><a href="#projects">Projects</a><router-link to="/learn">Writing</router-link><a href="/story/">Story</a><a href="/gallery/">Gallery</a>
       <button @click="$root.toggleTheme()" :aria-label="$root.dark?'Switch to light':'Switch to dark'" v-html="$root.dark?ICO.sun:ICO.moon"></button>
     </nav>
     <h1 aria-label="lulzx" v-html="logo"></h1>
     <p>Frontier systems researcher</p>
   </header>
+  <section class="welcome">
+    <h2>Hi, I’m lulzx.</h2>
+  </section>
+  <Garden></Garden>
   <section class="pinned">
     <div class="night-title"><h2>Pinned</h2><a href="https://github.com/Lulzx" target="_blank" rel="noopener">GitHub ↗</a></div>
     <div class="shelf">
-      <a v-for="(p,i) in picks" :key="p.name" :href="p.href" target="_blank" rel="noopener" :style="{'--paint':colors[i]}" :title="p.text" :aria-label="p.name+' – '+p.text">
+      <a v-for="(p,i) in picks" :key="p.name" :href="p.href" target="_blank" rel="noopener" :style="{'--paint':colors[i]}" :title="p.text" :aria-label="p.name+' – '+p.question+' '+p.text">
         <div class="cover"><span>{{ number(i+1) }}</span><span>↗</span><div v-html="p.cover"></div></div>
-        <strong>{{ p.name }}</strong>
+        <strong>{{ p.name }}</strong><span class="summary"><b>{{p.question}}</b>{{p.text}}</span>
       </a>
     </div>
   </section>
@@ -2884,7 +2986,7 @@ const ProjectsIndex = {
     </div>
     <div v-if="!results.length" class="empty">No matching projects. <button @click="reset">Clear filters</button></div>
     <section v-for="g in groups" :key="g.id" v-show="results.some(p=>p.group===g.id)" :id="'group-'+g.id" class="collection" :style="{'--paint':g.color}">
-      <div class="genre"><div class="genre-icon" v-html="g.icon"></div><h3>{{ g.id }}</h3><p>{{ g.blurb }}</p></div>
+      <div class="genre"><div class="genre-icon" v-html="g.icon"></div><h3>{{ g.id }}</h3><p>{{ g.blurb }}</p><a v-for="path in paths.filter(t=>t.id===g.id)" class="root-link" :href="'/#path-'+path.id">{{path.question}} ↑</a></div>
       <div>
         <a v-for="p in results.filter(p=>p.group===g.id)" :key="p.name" :id="'project-'+p.name" class="entry" :href="p.href" target="_blank" rel="noopener">
           <span class="glyph" aria-hidden="true" v-html="p.drawing"></span>
@@ -2896,8 +2998,8 @@ const ProjectsIndex = {
   <div class="last-light" aria-hidden="true"><canvas ref="horizon"></canvas></div>
   <footer class="afterhours">
     <div v-html="logo" aria-label="lulzx"></div>
-    <router-link to="/learn">Writing</router-link>
-    <a href="https://github.com/Lulzx">More projects on github.com/Lulzx ↗</a><a href="#main">Back to the top ↑</a>
+    <router-link to="/learn">Writing</router-link> <a href="/story/">Story</a> <a href="/gallery/">Gallery</a> <a href="/contact">Contact</a>
+    <a href="https://github.com/Lulzx">GitHub ↗</a><a href="#main">Back to the top ↑</a>
   </footer>
 </div>`
 };
@@ -2997,14 +3099,14 @@ const App = {
     template: `
 <div :class="{journal: $route.path.startsWith('/learn')}">
   <a class="skip-link" href="#main">Skip to content</a>
-  <nav v-if="$route.path.startsWith('/learn')" class="trail" aria-label="Main navigation"><a href="/">lulzx</a><a href="/learn">Writing</a><a href="/gallery/">Gallery</a><a href="https://github.com/Lulzx">GitHub ↗</a><button @click="toggleTheme" :aria-label="dark?'Switch to light':'Switch to dark'">{{ dark?'◐':'◑' }}</button></nav>
+  <nav v-if="$route.path.startsWith('/learn')" class="trail" aria-label="Main navigation"><a href="/">lulzx</a><a href="/learn">Writing</a><a href="/story/">Story</a><a href="/gallery/">Gallery</a><a href="https://github.com/Lulzx">GitHub ↗</a><button @click="toggleTheme" :aria-label="dark?'Switch to light':'Switch to dark'">{{ dark?'◐':'◑' }}</button></nav>
   <header v-else class="site-header" :class="{ scrolled }">
     <div class="container header-inner">
 
       <div class="nav-wrap">
         <nav class="nav" :class="{ open: menuOpen }">
           <router-link v-for="n in NAV" :key="n.to" :to="n.to" :class="{ active: isActive(n) }"><span class="kj" aria-hidden="true">{{ n.kj }}</span><span class="en">{{ n.label }}</span></router-link>
-          <a href="/gallery/"><span class="en">gallery</span></a><a href="https://github.com/Lulzx" target="_blank" rel="noopener"><span class="en">github ↗</span></a>
+          <a href="/story/"><span class="en">story</span></a><a href="/gallery/"><span class="en">gallery</span></a><a href="https://github.com/Lulzx" target="_blank" rel="noopener"><span class="en">github ↗</span></a>
         </nav>
         <button class="theme-toggle" @click="toggleTheme" :aria-label="dark ? 'Switch to light' : 'Switch to dark'"><span v-html="dark ? ICO.sun : ICO.moon"></span></button>
         <button class="menu-btn" @click="menuOpen = !menuOpen" aria-label="Menu" :aria-expanded="menuOpen ? 'true' : 'false'" v-html="ICO.menu"></button>
@@ -3093,6 +3195,7 @@ router.afterEach((to) => {
 });
 
 const app = createApp(App);
+app.component('Garden',Garden);
 app.config.globalProperties.ICO = ICO;
 app.config.globalProperties.fmtDate = fmtDate;
 app.config.globalProperties.timeAgo = timeAgo;

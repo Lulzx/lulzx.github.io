@@ -136,3 +136,98 @@ body main.wrap h2 { font-size:28px; }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 }
+
+/* The rooftop garden */
+.night .opening { color:var(--cream); min-height:0; }
+.night .sky { flex:none; height:clamp(410px,39vw,640px); }
+.night .sky h1 { top:23%; }
+.night .sky p { top:53%; }
+.meadow { position:absolute; inset:auto 0 0; height:27%; overflow:hidden; pointer-events:none; background:linear-gradient(transparent 75%,#0a0d20 98%); }
+.meadow i {
+  --petal:#ffa69a; position:absolute; bottom:0; width:3px; background:#487169;
+  transform-origin:bottom; box-shadow:3px 0 #142746;
+}
+.meadow i:nth-child(3n) { --petal:#fdda79; }
+.meadow i:nth-child(3n+1) { --petal:#bc94ff; }
+.meadow i:nth-child(4n) { --petal:#ff6881; }
+.meadow i::before,.meadow i::after { content:""; position:absolute; }
+.meadow i::before { width:5px; height:5px; left:-1px; background:#fff7be; box-shadow:5px 0 var(--petal),-5px 0 var(--petal),0 -5px var(--petal),0 5px var(--petal); }
+.meadow i:nth-child(even)::before { display:none; }
+.meadow i::after { top:36%; left:3px; width:6px; height:6px; color:#719a73; background:currentColor; box-shadow:4px -4px,-9px 8px #367367,-13px 4px #367367; }
+.welcome,.night .grove { width:min(88%,1150px); margin:auto; }
+.welcome { padding:36px 0 28px; display:grid; grid-template-columns:auto 1fr; gap:4vw; align-items:center; }
+.welcome h2 { font:clamp(38px,4.7vw,78px)/1 var(--pixel); color:#fff3cc; }
+.welcome p,.branch p { font:18px/1.6 Georgia,serif; max-width:65ch; color:#ded9ed; }
+.welcome p a,.night .root-link,.connections a { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; }
+.welcome p a { color:#ffbc99; }
+.grove { background:#10152e; color:#fff4da; scroll-margin:22px; }
+.branches,.sources { display:flex; flex-wrap:wrap; gap:6px 18px; }
+.branches { padding:12px 2.5%; border-block:2px solid #393854; justify-content:space-between; }
+.grove .branches button { font:22px/1.3 var(--pixel); cursor:pointer; border:none; background:none; color:#c1bada; padding:4px 0; }
+.grove .branches button:is(:hover,[aria-pressed=true]) { color:var(--bloom); box-shadow:0 2px; }
+.branch { display:grid; grid-template-columns:1.1fr 1fr; gap:5%; padding:34px 3%; align-items:start; }
+.branch-art { float:left; width:56px; margin:0 18px 8px 0; padding:7px; background:var(--bloom); box-shadow:4px 4px #080923; }
+.branch-art svg { display:block; width:100%; }
+.grove .branch h2 { font:clamp(32px,3.1vw,52px)/1 var(--pixel); color:var(--bloom); letter-spacing:0; text-wrap:balance; margin:0 0 18px; }
+.branch p { clear:left; }
+.sources { margin-top:18px; }
+.grove .branch a { color:inherit; font:22px/1.1 var(--pixel); text-decoration:none; }
+.grove .sources a,.grove .branch a:hover { color:var(--bloom); }
+.bough a { display:flex; align-items:center; padding:11px 0; gap:12px; border-bottom:1px dashed #484561; }
+.bough img { width:25px; height:25px; }
+.bough small { margin-left:auto; font:11px var(--mono); color:#c4bbda; }
+.night .pinned { padding-top:54px; }
+.night .summary { display:block; margin-top:10px; color:#d1cbe1; font-size:14px; }
+.night .root-link { display:inline-block; font:23px/1.1 var(--pixel); margin-top:18px; }
+.night .entry { scroll-margin:20vh; }
+.night .entry:target { background:color-mix(in srgb,var(--paint) 22%,transparent); outline:2px solid var(--text); }
+.growth { margin:30px 0; font:17px/1.6 Georgia,serif; color:var(--ink-soft); }
+.connections { margin:34px 0; border-block:1px solid var(--line); padding:20px 0; display:grid; gap:14px; }
+.journal .connections a { font:23px/1.1 var(--pixel); color:var(--red-text); }
+.connections a::before { content:''; display:inline-block; width:21px; height:21px; margin-right:10px; background:url('/assets/sprout.svg') center/contain; vertical-align:middle; }
+@media(max-width:850px) {
+  .branch,.welcome { grid-template-columns:1fr; gap:16px; }
+  .branch { padding:24px 6%; }
+  .branches { padding:14px 6%; justify-content:flex-start; }
+  .night .sky h1 { top:27%; }
+  .night .sky p { top:52%; width:100%; left:0; }
+  .journal .trail,.night .sky nav { gap:3vw; font-size:clamp(16px,4.6vw,22px); }
+  .night .sky { height:360px; }
+  .meadow i:nth-child(3n) { display:none; }
+  .night .shelf { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .night .cover { aspect-ratio:1.5; }
+  .night .shelf strong { font-size:22px; }
+  .grove .branches button { font-size:20px; }
+  .bough small { display:none; }
+  .welcome p,.branch p { font-size:17px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .meadow i { animation:sway 4s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform:skewX(-9deg) } to { transform:skewX(9deg) } }
+  .branch,.connections,.entry:target { animation:arrive .32s ease-out; }
+  .branch-art,.bough a:hover img,.connections a:hover::before { animation:float 3s steps(6) infinite; }
+  .branch a,.branches button,.connections a,.root-link { transition:translate .18s,color .2s; }
+  .branch a:hover,.connections a:hover,.root-link:hover { translate:4px 0; }
+  .branches button:hover { translate:0 -3px; }
+}
+.album-links,.chapter-links { width:min(90%,720px); margin:36px auto; }
+.album-links a,.chapter-links a { color:inherit; font:24px/1.2 var(--pixel); }
+.journal .writing .grove { margin-top:24px; }
+@media(min-width:851px) {
+  .journal .grove .branches { gap:6px 8px; }
+  .journal .grove .branches button { font-size:20px; }
+}
+@media(max-width:850px) {
+  .grove .branches { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:12px 4%; }
+  .grove .branches button { font-size:clamp(17px,4.6vw,21px); text-wrap:balance; }
+}
+.shelf .summary b { display:block; font:21px/1.1 var(--pixel); color:var(--cream); margin-bottom:6px; }
+@media(prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    .book .print,.wbw .chapter-head,.night .collection,.journal .write-row {
+      animation:arrive linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 18%;
+    }
+  }
+}
