@@ -796,14 +796,16 @@ html.dark .cab-specimen svg, html.dark .cab-mini svg { filter:brightness(1.35); 
 .night-title h2,.genre h3 { font:650 32px/1.15 var(--body); letter-spacing:-.05em; color:inherit; }
 .night-title a,.afterhours,.filters,.entry strong,.shelf strong { font:14px var(--mono); }
 .shelf { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:1.4vw; }
-.shelf a { color:var(--paint); transition:transform .2s; }
+.night .shelf button { color:var(--paint); transition:transform .2s; }
+.shelf button[aria-pressed=false] .cover { opacity:.66; }
+.shelf button:is(:hover,:focus-visible) .cover { opacity:1; }
 .cover { position:relative; aspect-ratio:1.38; background:repeating-linear-gradient(135deg,#12112b0c 0 2px,transparent 2px 6px),var(--paint); color:#111027; clip-path:polygon(6px 0,calc(100% - 6px) 0,calc(100% - 6px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 6px) calc(100% - 5px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 5px),0 calc(100% - 5px),0 5px,6px 5px); box-shadow:inset 0 -7px #17112c44,inset 0 4px #fff6; }
 .cover span { position:absolute; top:7%; left:7%; font:600 12px var(--mono); }
 .cover span+span { left:auto; right:7%; font-size:17px; }
 .cover div { position:absolute; inset:15% 23% 19%; }
 .cover svg { width:100%; height:100%; filter:drop-shadow(4px 5px #17112c38); }
 .shelf strong { display:block; text-align:center; margin-top:14px; font-weight:600; }
-.shelf a:is(:hover,:focus-visible) { transform:translateY(-8px); }
+.shelf button:is(:hover,:focus-visible,[aria-pressed=true]) { transform:translateY(-8px); }
 .library { padding-block:64px; }
 .library h2 { font-size:clamp(38px,5vw,80px); }
 .library sup { font:16px var(--mono); vertical-align:top; }
@@ -813,20 +815,85 @@ html.dark .cab-specimen svg, html.dark .cab-mini svg { filter:brightness(1.35); 
 .filters button { padding:8px 12px; clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px); }
 .filters button:focus-visible { box-shadow:inset 0 0 0 3px #ec687a; }
 .filters button:hover,.filters button[aria-pressed=true] { background:var(--text); color:var(--base); }
-.collection { display:grid; grid-template-columns:25% 1fr; gap:4%; border-bottom:2px solid; scroll-margin-top:90px; }
-.genre { padding:32px 0; position:sticky; top:84px; align-self:start; }
-.genre-icon { width:72px; background:var(--paint); padding:9px; margin-bottom:18px; }
+.collection { padding-block:40px; scroll-margin-top:90px; }
+.genre { display:grid; grid-template-columns:auto 1fr auto; align-items:center; column-gap:18px; margin-bottom:22px; }
+.genre-icon { grid-row:1/3; width:62px; background:var(--paint); padding:8px; }
 .genre-icon svg { display:block; width:100%; }
-.genre p,.entry p { margin-top:7px; color:var(--sub); }
-.entry { display:grid; grid-template-columns:96px 1fr 28px; gap:20px; padding:22px 10px; align-items:center; scroll-margin-top:100px; }
-.entry+.entry { border-top:1px solid var(--edge); }
-.entry strong { font-size:18px; font-weight:bold; overflow-wrap:anywhere; }
-.entry:hover,.entry:target { background:color-mix(in srgb,var(--paint) 15%,transparent); }
-.entry>span:last-child { font-size:22px; }
-.glyph { --specimen-ink:var(--text); --specimen-fill:var(--paint); }
-.glyph svg { display:block; width:100%; shape-rendering:crispEdges; }
-.glyph svg * { animation-play-state:paused; }
-.entry:is(:hover,:focus-visible) svg * { animation-play-state:running; }
+.genre p { grid-column:2; color:var(--sub); }
+.genre .root-link { grid-column:3; grid-row:1/3; max-width:30ch; }
+.exhibits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px 24px; align-items:start; }
+.entry { overflow-wrap:anywhere; }
+.entry strong { display:flex; justify-content:space-between; gap:8px; margin:14px 0 8px; }
+.night .entry strong { font-size:29px; }
+.entry p { color:var(--sub); }
+.entry:target,.entry.linked { outline:2px solid var(--text); outline-offset:6px; }
+.screen-art {
+  --specimen-ink:#14152e; --specimen-fill:var(--paint);
+  position:relative; display:grid; place-items:center; color:#14152e;
+  background:radial-gradient(#18162d32 1px,transparent 1px) 0 0/12px 12px,var(--paint);
+  border:2px solid var(--text); box-shadow:4px 4px var(--text);
+}
+.screen-art span { position:absolute; top:8px; left:10px; font:600 13px var(--mono); }
+.screen-art svg { display:block; width:100%; }
+/* Each project opens a small, keyboard-operated picture book. */
+.night .preview,.still {
+  --tint:color-mix(in srgb,var(--swatch) 70%,#fff5df);
+  position:relative; display:block; width:100%; color:#171831;
+  border:2px solid var(--text); box-shadow:4px 4px var(--text);
+  background:radial-gradient(#17183126 1px,transparent 1px) 0 0/13px 13px,var(--tint);
+}
+.preview svg,.still svg { width:100%; display:block; }
+.preview .plate { display:block; padding:8px 6% 0; transition:transform .18s ease; }
+.preview:is(:hover,:focus-visible) .plate { transform:translateY(-4px); }
+.preview small { position:absolute; left:10px; top:8px; font:600 13px var(--mono); }
+.preview .play-strip { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 12px; text-align:left; font:23px/1 var(--pixel); background:#171831; color:#fff9df; }
+.play-strip b { font:16px var(--mono); color:var(--swatch); }
+.preview:is(:hover,:focus-visible) .play-strip { color:var(--swatch); }
+.entry a:hover strong { text-decoration:underline; }
+.entry p { line-height:1.55; }
+.walk a { cursor:pointer; font:22px/1.1 var(--pixel); display:inline-block; text-decoration:underline; text-underline-offset:4px; }
+body:has(.viewer[open]) { overflow:hidden; }
+.viewer { width:min(94vw,630px); max-height:94dvh; margin:auto; padding:0; border:2px solid var(--text); background:var(--base); color:var(--text); box-shadow:7px 7px var(--text); overscroll-behavior:contain; }
+.viewer::backdrop { background:#06081bcc; }
+.viewer>div { padding:0 clamp(14px,3vw,28px) 20px; }
+.viewer header,.viewer footer,.transport { display:flex; align-items:center; justify-content:space-between; gap:8px; font:24px/1 var(--pixel); }
+.viewer header { position:sticky; top:0; z-index:1; background:var(--base); padding:10px 0; }
+.viewer header button { font:28px/1 var(--mono); width:40px; height:40px; }
+.viewer h2 { font:clamp(31px,4vw,46px)/1 var(--pixel); margin:0 0 18px; }
+.viewer a,.viewer footer button { text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
+.viewer .still { box-shadow:none; }
+.still>div { max-width:min(100%,51vh); margin:auto; }
+.transport { margin-top:14px; gap:5px; }
+.transport button { border:1px solid var(--edge); min-height:40px; flex:1; }
+.transport button:first-child { flex:2; background:var(--text); color:var(--base); }
+.transport button:disabled { opacity:.35; cursor:default; }
+.transport button:not(:disabled):hover,.transport button[aria-pressed=true] { background:var(--swatch); color:#171831; }
+.narration { min-height:3em; margin:15px 0; font-size:18px; line-height:1.45; }
+.viewer aside { display:flex; gap:12px; align-items:center; padding:16px 0; border-block:1px solid var(--edge); color:var(--sub); }
+.viewer aside div { flex:0 0 22%; --specimen-ink:var(--text); --specimen-fill:var(--swatch); }
+.viewer footer { margin-top:18px; font-size:21px; }
+.viewer footer button { text-align:right; }
+@media(max-width:500px) {
+  .transport { font-size:19px; gap:3px; }
+  .viewer aside div { display:none; }
+  .viewer aside { font-size:14px; }
+  .viewer footer { font-size:18px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .still>div { animation:scene-in .24s steps(6); }
+  @keyframes scene-in { from { opacity:.3; transform:translateY(5px); } }
+}
+.walk { margin-top:30px; display:grid; grid-template-columns:38% 1fr; border:2px solid var(--paint); }
+.screen-art { --specimen-ink:var(--paint); --specimen-fill:#14152e; background:radial-gradient(#ffffff24 1px,transparent 1px) 0 0/14px 14px,#14152e; color:var(--paint); border:0; box-shadow:none; }
+.screen-art div { width:min(90%,410px); margin:36px 0 52px; }
+.screen-art code { position:absolute; bottom:16px; background:#14152e; color:inherit; font:clamp(12px,1.2vw,17px) var(--mono); }
+.walk-copy { padding:clamp(20px,3vw,48px); }
+.walk h3 { font:clamp(32px,3.3vw,54px)/1 var(--pixel); margin-bottom:10px; }
+.walk p { max-width:60ch; color:#d1cbe1; }
+.walk a { margin-top:20px; color:var(--paint); }
+.steps { display:flex; gap:8px; flex-wrap:wrap; margin:20px 0 12px; }
+.steps button { padding:6px 10px; font:22px/1 var(--pixel); border:1px solid var(--paint); color:var(--paint); }
+.steps button:is(:hover,[aria-pressed=true]) { background:var(--paint); color:#14152e; }
 .empty { padding:60px 0; }
 .empty button { text-decoration:underline; }
 .afterhours { display:flex; gap:28px; flex-wrap:wrap; align-items:center; padding:72px 6vw;  }
@@ -837,10 +904,8 @@ html.dark .cab-specimen svg, html.dark .cab-mini svg { filter:brightness(1.35); 
  .sky h1 { width:40%; top:25%; }
  .shelf { grid-template-columns:repeat(3,1fr); gap:24px 14px; }
  .filters { position:static; }
- .genre { top:0; }
- .collection { display:block; }
- .genre { position:static; padding:28px 0 10px; }
- .genre-icon { float:left; width:48px; padding:5px; margin:0 12px 0 0; }
+ .exhibits { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .genre .root-link { grid-column:2; grid-row:auto; }
  .afterhours div { width:100%; }
  .afterhours svg { width:120px; }
 }
@@ -856,15 +921,22 @@ html.dark .cab-specimen svg, html.dark .cab-mini svg { filter:brightness(1.35); 
  .shelf strong { font-size:clamp(10px,2.75vw,14px); margin-top:8px; }
  .pinned { padding-bottom:36px; }
  .library { padding-block:36px; }
- .library input { width:42%; font-size:13px; }
+
  .filters { font-size:12px; gap:3px; }
  .filters button { padding:7px; }
- .entry { grid-template-columns:54px 1fr 16px; gap:9px; padding:17px 0; }
- .entry strong { font-size:15px; }
- .entry p { font-size:14px; overflow-wrap:anywhere; }
+ .exhibits,.walk { grid-template-columns:1fr; }
+ .screen-art div { width:240px; }
+ .steps { gap:5px; }
+ .steps button { font-size:18px; padding:9px 4px; }
+ .genre { grid-template-columns:auto 1fr; }
+ .genre-icon { width:46px; align-self:start; }
+ .night .pinned .shelf { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .night .pinned .shelf strong { font-size:clamp(16px,4.6vw,22px); }
+ .library .night-title { flex-wrap:wrap; gap:16px; }
+ .night .library input { width:100%; font-size:16px; }
  .afterhours { flex-direction:column; align-items:start; gap:18px; padding-block:42px; }
 }
-@media(prefers-reduced-motion:reduce) { .night svg * { animation:none!important; } .shelf a { transition:none; } }
+@media(prefers-reduced-motion:reduce) { .night svg * { animation:none!important; } .night .shelf button { transition:none; } }
 </style>
 <link rel="stylesheet" href="/assets/journal.css?v=cc38066404">
 <link rel="stylesheet" href="/assets/pixel.css?v=fef45130ab">
@@ -2700,6 +2772,7 @@ function specimen(name, gi) {
 }
 // Integer coordinates keep the skyline crisp at a range of screen sizes.
 function skyline(canvas) {
+  if(!canvas.clientWidth) return;
   const w=canvas.width=Math.max(190,Math.round(canvas.clientWidth/2.5));
   const h=canvas.height=Math.round(canvas.clientHeight*w/canvas.clientWidth);
   const c=canvas.getContext('2d');
@@ -2895,12 +2968,386 @@ const Garden = {
 </section>`
 };
 
+// Each link follows a specific idea into another project.
+const projectStories = {
+  'cuda-metal': ['warpx-metal', 'A kernel describes one piece of work. Picture adding two arrays. Each GPU thread takes an index, reads two numbers and writes their sum. WarpX gives those threads particles to move.'],
+  'box3d-metal': ['zeno', 'When two boxes meet, a physics engine has to work out where they touch and how they move apart. Now imagine running a whole batch of those worlds for a robot to practice in.'],
+  'gromacs-metal': ['warpx-metal', 'Two charged atoms can affect one another from far apart. Particle mesh Ewald puts charge on a grid so a Fourier transform can handle the distant interactions. Plasma simulations use a grid too.'],
+  'warpx-metal': ['helicon', 'A particle changes the field around it. That field changes the path of the next particle. One place to look for the effect is the plume coming out of a magnetic nozzle.'],
+  'VF64-metal': ['cuda-metal', 'A calculation can lose a small correction when it adds it to a much larger number. Can several operations at lower precision keep those missing digits on the GPU?'],
+  'tiny-kernel': ['subquadratic-sparse-attention', 'When one operation feeds straight into another, a fused kernel can keep the intermediate result close by. Another way to save work is to skip some of the comparisons inside attention.'],
+  zeno: ['microduck-backflip', 'A robot can try a slightly different jump in each simulated world. Running those worlds together gives a learning algorithm many landings to compare.'],
+  encept: ['press', 'A video encoder has to spot what changed between frames. Put two still images in those slots and the cost of describing the change becomes a clue to how alike they look.'],
+  'subquadratic-sparse-attention': ['recall', 'Hide a key and its value far apart in a long prompt. Can the model still retrieve the value if it only compares selected parts of the text?'],
+  bendc: ['arturo-compiler', 'The compiler is also a test program. A change to the language has to survive a rebuild of the very tool that reads it. Arturo gives the same experiment a different syntax.'],
+  hvm: ['progen', 'Draw a program as a graph. Evaluation rewrites small patches where nodes meet. Separate patches can change at the same time, which makes this an interesting place to search over programs.'],
+  'arturo-compiler': ['tacitj', 'A compiler written in Arturo has to understand enough Arturo to read its own source. How small can that language get and still carry a compiler?'],
+  tacitj: ['tacit', 'In tacit code the order of functions tells you where the data goes. Imagine taking that idea from an array expression all the way to an operating system scheduler.'],
+  WrenJIT: ['wasm-mquickjs', 'Follow one trip around a loop and record the operations that actually ran. If the next trip follows the same path, the runtime can reuse compiled code for that path.'],
+  'wasm-mquickjs': ['barunlm-35m-browser', 'There are two programs here. WebAssembly runs the interpreter, then the interpreter runs the script. A browser can host a language model in much the same way.'],
+  lulang: ['nabla', 'Take a short formula and replace one number with a vector. Which parts of the expression should have to change? Differentiating the same formula adds another test.'],
+  sectorc: ['bendc', 'Reading the C source leaves one question open. What turned that source into the executable in your hand? Follow the chain back through the compilers that built each other.'],
+  tacit: ['soma', 'A graph says which results a calculation needs. Once those inputs exist, the scheduler can pick up that calculation. What happens when the work comes from many agents at once?'],
+  'beam.zig': ['zig-tvm', 'Two processes can coordinate by leaving messages in each other’s mailboxes. A tiny runtime makes it easier to follow one message from send to receive.'],
+  'zig-tvm': ['beam.zig', 'Start with an instruction and a stack of values. A table tells the machine which operation to run. Watch what it takes off the stack and what it leaves behind.'],
+  supsearch: ['ontogenesis', 'A candidate program is a guess you can run. The checker decides whether to keep searching. What if the search could give a useful fragment a name and use it again?'],
+  ontogenesis: ['solon', 'A repeated expression can become a new word. Once it has a name, a later program can use the whole expression in a single step. How much shorter does that make the description?'],
+  progen: ['supsearch', 'Leave a choice between two expressions inside a program. A superposition can represent both possibilities while they still share the surrounding code. Eventually something has to check the answer.'],
+  solon: ['blaze-bpe', 'A rule costs space to write down. It earns that space back each time it shortens a description. Repeated pieces of text offer a simple place to see the tradeoff.'],
+  lulzfish: ['social-stockfish', 'A tempting move can look terrible once you consider the reply. What would looking ahead mean if the other player could answer with any sentence?'],
+  'social-stockfish': ['lulzfish', 'A conversation branches after every reply. Try several continuations before choosing the next line. In chess the set of replies is at least finite and written into the rules.'],
+  'latent-sokoban': ['zeno', 'Push a crate into a corner and it may never come out. Can a model learn that consequence from pixels alone? A physics simulator gives you another way to predict the next state.'],
+  'nn.zig': ['nabla', 'Stack several examples into a matrix and one multiply can handle the whole batch. To change the weights, training also needs to know how each weight affected the error.'],
+  nabla: ['nn.zig', 'Start at the final error and walk the calculation backwards. At each operation, pass a share of the derivative to each input. At the weights you have the gradients for a training step.'],
+  paragon: ['bendc', 'Splitting a training step into parallel pieces leaves a proof obligation. Does putting those pieces back together produce the intended update? The compiler is another place to examine what runs.'],
+  'barunlm-35m-browser': ['rockylm', 'After the model loads, the browser can compute the next token locally. A small enough model opens up other possibilities too, like giving a character a voice.'],
+  rockylm: ['blaze-bpe', 'There are two parts to a spoken answer. The language model chooses the words and a voice renders them as sound. Even before that, the question has to become tokens.'],
+  'blaze-bpe': ['tinysoup', 'Begin with bytes. Merge a pair according to the vocabulary and the resulting token can take part in another merge. An HTML parser gives the same bytes a very different structure.'],
+  'typed-inference': ['caplock', 'Inside a JSON number a digit might be legal while an opening brace would break the output. The grammar narrows the next choice before the model makes it.'],
+  recall: ['memo', 'Say a preference changes twice. A search can return a perfectly accurate record of the first choice and still give the wrong answer today. A log lets you replay the changes in order.'],
+  'ego-death': ['future', 'A prediction can change, and so can the relationship between the levels that produced it. What would a mathematical description of that second kind of change look like?'],
+  future: ['reality-fit', 'Pick one assumption in a long forecast and change it. Which predictions still hold? A physical part offers a much shorter wait between prediction and test.'],
+  helicon: ['driftmap', 'A magnetic field can guide plasma out of a nozzle. Where does the flow stop following the field? Looking at the edge of a plasma raises another question about how it moves.'],
+  driftmap: ['warpx-metal', 'A flow map asks where a point in the plasma will end up after a stretch of time. A swirl can carry neighboring points to very different places.'],
+  skein: ['GeoPERSIST', 'Each drone sees a different part of the surroundings. When two compare notes, they have to reconcile where they think they are with where they put the landmarks.'],
+  'microduck-backflip': ['zeno', 'A full rotation can end on the robot’s back. The landing matters, and repeating the task helps separate a lucky landing from a reliable move.'],
+  'life-sim': ['hstrat-rs', 'Zooming into one cell changes which processes you can see. Zoom out across generations instead and the question becomes how much of its history you can reconstruct.'],
+  'rat-runner': ['press', 'A coat of fur can be drawn as thin shells around a body. Leave gaps in each layer and the eye reads the stack as depth. Look at the silhouette as the rat turns.'],
+  'reality-fit': ['esp32-cam-web-streamer', 'A small object close to the camera can look as big as a large one farther away. A printed marker puts a known length in the picture so the scan has a scale.'],
+  GeoPERSIST: ['reverse-geocode', 'Come back to the same coordinates later. What should a model remember about the place, and which details could have changed? Even naming the place is a separate problem.'],
+  zs3: ['walsync', 'An object store can hold anything you can turn into bytes. One particularly useful object is a record of what changed in a local database.'],
+  zsearch: ['walsync', 'Two branches can share the parts of an index that still have the same content. Edit a document on one branch and the other branch can keep pointing to the earlier version.'],
+  'hstrat-rs': ['life-sim', 'Two descendants may carry a matching checkpoint from a common ancestor. The fewer checkpoints they retain, the wider the gap in which their lineages could have split.'],
+  walsync: ['zs3', 'SQLite leaves a trail of page changes in its write-ahead log. A second machine can use that trail to bring a matching database forward. The log needs somewhere to wait between machines.'],
+  zpdf: ['tinypdf', 'A page can draw letters in a different order from the one you read. Looking at the commands a PDF writer emits makes it clear why extracting a sentence takes work.'],
+  'reverse-geocode': ['GeoPERSIST', 'Give the browser a latitude and longitude. A grid narrows the search to nearby places. Try a point just across a cell boundary and the neighboring cells start to matter.'],
+  caas: ['memo', 'If a process exits after accepting a task, a replacement needs to know what is still owed. A durable record gives it a place to look.'],
+  tinypdf: ['zpdf', 'Open a PDF in a text editor and look near the end. The file carries directions back to its own objects. A reader has to follow those directions to get to the page.'],
+  tinydocx: ['tinypdf', 'A word processor can reflow a paragraph when the margins change. A PDF writer has to decide where the text lands on the page. The same paragraph asks different things of each writer.'],
+  tinysoup: ['ubrowser', 'A parser can pull every link out of a saved page. What if a link only appears after someone clicks a button? That takes a running browser.'],
+  tinybarcode: ['tinypdf', 'The gaps carry information too. A sequence of black rectangles and precisely spaced blanks turns a value into something a scanner can read. A PDF can put it on a printable page.'],
+  telekit: ['open-tag', 'A button in a Mini App shares a screen with the surrounding messenger. A teammate that lives inside the chat has a different interface to work with.'],
+  mirror: ['nabla', 'Consider converting Celsius to Fahrenheit and back. The return trip should recover the starting value. Walking a calculation backwards to get a derivative answers a different question.'],
+  pybin: ['living-in-a-van', 'A Python script usually assumes the receiving machine has the right interpreter and packages. How much can you put inside the file you hand someone?'],
+  press: ['encept', 'Successive frames of a video often share most of the picture. Describing the changes can save space. That same property can help measure how similar two images are.'],
+  'esp32-cam-web-streamer': ['press', 'The camera sends a succession of JPEG pictures. A browser displays them as motion. A video compressor can go further by looking for repetition between pictures.'],
+  'living-in-a-van': ['press', 'The drawings, timing and instructions for speech live together in a web page. The browser puts the film together as it plays. A finished video puts the work on the other side of delivery.'],
+  ubrowser: ['tinysoup', 'A browser can click through a form and see the page that comes back. If all the data already lives in the HTML, a parser alone may be enough.'],
+  helium: ['carry-terminal', 'Several agents can work on different issues at once. The interesting view is the one that connects a particular issue to the code changes that arrive for review.'],
+  'carry-terminal': ['mimo-build', 'A person can glance at a terminal and see that a command is waiting for input. What does a coding agent need to see to make the same decision?'],
+  'mimo-build': ['helium', 'A failed build gives a coding agent something concrete to act on. It can read the error, change a file and run the command again. Now put several such loops side by side.'],
+  'lulz-router': ['typed-inference', 'One client speaks in responses and another speaks in chat messages. The bridge has to preserve the conversation as the shape of each request changes.'],
+  'open-tag': ['memo', 'A chat keeps moving while a teammate is away. When it returns, which messages still describe work that needs doing?'],
+  memo: ['recall', 'Append a correction and the old entry stays put. Reading the log in order lets the current view change without losing the history of how it got there.'],
+  caplock: ['typed-inference', 'A package that formats a date can do its job without reading your files. What happens if file access has to be granted one dependency at a time?'],
+  soma: ['helium', 'Many agents may be ready for the same operation on different data. How much work can they share before their next decisions take them in different directions?'],
+  flute: ['open-tag', 'If a model can generate more text in a second than a person can read in an hour, what should appear on screen? A chat window is one starting point.']
+};
+
+// Each step pairs a short explanation with an illustrative input or output.
+const walkthroughs = [
+  {
+    name: "cuda-metal", question: "Can CUDA code run on a Mac?",
+    text: "CUDA compiler and runtime for Apple Silicon",
+    steps: [
+      ["Kernel","Start with a CUDA function. For vector addition, each thread adds one pair of numbers.","a = [2, 5]    b = [3, 4]"],
+      ["Compiler","The compiler translates the work in that function into code the Apple GPU can execute.","out[i] = a[i] + b[i]"],
+      ["Runtime","The runtime launches the work on the GPU. Each thread writes its sum into a different slot of the output array.","out = [5, 9]"]
+    ]
+  },
+  {
+    name: "zs3", question: "How little does an S3 server need?",
+    text: "S3-compatible storage in Zig. Zero dependencies.",
+    steps: [
+      ["Put","Give a bucket, a key and some bytes to an S3 client. A photo might live under trips/lake.jpg.","PUT trips/lake.jpg"],
+      ["Store","The slash is part of the key. The server needs to remember which bytes belong to that exact name in that bucket.","key → image bytes"],
+      ["Get","Ask for the same bucket and key from another client. The server sends back the original photo.","GET trips/lake.jpg"]
+    ]
+  },
+  {
+    name: "tinypdf", question: "What makes a file a PDF?",
+    text: "Minimal PDF creation library. <400 LOC, zero dependencies, makes real PDFs.",
+    steps: [
+      ["Text","Start with a word and a position on a page. The writer turns them into instructions to place and draw the text.","(Hello) Tj"],
+      ["Page","The page points to those instructions and to the font they need. Each part gets an object number.","/Contents 4 0 R"],
+      ["File","The writer records where the objects begin. A reader can jump straight to an object by its byte offset.","xref → object 4"]
+    ]
+  },
+  {
+    name: "bendc", question: "Can Bend compile Bend?",
+    text: "A self-hosting compiler for Bend 2, written in Bend 2.",
+    steps: [
+      ["Source","Start with the Bend 2 files that describe how to compile a Bend 2 program.","Bend 2 source"],
+      ["Build","Give those files to an existing compiler. Its output is another compiler, built from that source.","source → compiler"],
+      ["Rebuild","Now feed the same files to the new compiler. It has to handle every language feature used in its own implementation.","compiler(source) → compiler"]
+    ]
+  },
+  {
+    name: "zpdf", question: "Can I read text without copying the file?",
+    text: "Zero-copy PDF text extraction library written in Zig. High-performance, memory-mapped parsing with SIMD acceleration.",
+    steps: [
+      ["Map","Map the PDF into memory. The parser can refer to bytes by their position in the file without first copying the entire document.","file → mapped bytes"],
+      ["Scan","SIMD instructions let the parser examine several bytes at once as it looks for structure in the file.","bytes → PDF objects"],
+      ["Decode","Follow the page to its drawing instructions. The font mapping helps turn the character codes there into readable text.","(Hello) Tj → Hello"]
+    ]
+  },
+  {
+    name: "warpx-metal", question: "Can a laptop simulate plasma?",
+    text: "WarpX electromagnetic PIC simulations on Apple Silicon GPU via AdaptiveCpp SYCL Metal backend",
+    steps: [
+      ["Particles","Start with charged particles moving through space. Their positions and motion contribute charge and current to a grid.","particles → grid"],
+      ["Fields","The simulation updates the electric and magnetic fields on that grid. Nearby particles share the same field data.","current → fields"],
+      ["Motion","Sample the fields at each particle and update its motion. The new positions feed the next trip through the loop.","fields → particle motion"]
+    ]
+  },
+];
+
+// Three snapshots of a small worked example. The preview uses the middle frame.
+const sceneScripts = {
+  'cuda-metal': ['Add two arrays', 'Pair the numbers at each index.|Assign one pair to each GPU thread.|Read the four sums back in order.'],
+  'box3d-metal': ['Drop a box', 'A falling box moves toward the floor.|At contact the engine has to resolve a collision.|The floor supports the box at rest.'],
+  'gromacs-metal': ['Map a charge', 'Start with charges at atom positions.|Spread each charge across nearby mesh points.|A Fourier transform turns the grid into frequency components.'],
+  'warpx-metal': ['Follow a particle', 'Moving charges contribute current to a grid.|Update the fields at the grid points.|Sample the fields to change particle motion.'],
+  'VF64-metal': ['Keep the remainder', 'Add a tiny fraction to a much larger number.|The nearest representable sum loses the fraction.|A second value can carry the missing part.'],
+  'tiny-kernel': ['Fuse two operations', 'Two kernels share an intermediate value.|A separate write and read take it through memory.|Fuse the pair and pass the value directly.'],
+  zeno: ['Run parallel worlds', 'Start three pendulums at different angles.|Advance all three worlds by the same time step.|Compare their positions after the swing.'],
+  encept: ['Compare two frames', 'Put two nearly identical pictures side by side.|The encoder can reuse the parts that stayed put.|The small changed region is a clue to similarity.'],
+  'subquadratic-sparse-attention': ['Route a query', 'A query could compare against every key.|Group keys by content and select a matching group.|Spend attention on that smaller set.'],
+  bendc: ['Rebuild the compiler', 'Start with compiler source written in Bend.|An existing compiler builds the next one.|The new compiler reads its own source again.'],
+  hvm: ['Rewrite a graph', 'Two pairs of nodes meet.|Rewrite the first pair and reconnect its wires.|The other pair can reduce independently.'],
+  'arturo-compiler': ['Compile Arturo', 'Read a small Arturo expression.|Its structure becomes a tree of operations.|The compiler itself is a larger input in the same language.'],
+  tacitj: ['Compose functions', 'Begin with a list of values.|Double each value in the list.|Sum the result. The output of one verb feeds the next.'],
+  WrenJIT: ['Trace a loop', 'The interpreter revisits the same branch.|Record the operations along the hot path.|Reuse the compiled trace while the path holds.'],
+  'wasm-mquickjs': ['Unpack a runtime', 'A web page loads a WebAssembly module.|Inside that module sits a JavaScript interpreter.|The interpreter evaluates a tiny script.'],
+  lulang: ['Scale a vector', 'Start with a single multiplication.|Replace the input with a vector.|Apply the same scale to each component.'],
+  sectorc: ['Trace compiler trust', 'Source code is only one input to a build.|An earlier compiler produces the executable.|Follow that dependency back another generation.'],
+  tacit: ['Schedule a graph', 'Two independent calculations can start.|Both results are ready for the merge.|Only now can the dependent operation finish.'],
+  'beam.zig': ['Deliver a message', 'A process sends a message.|It waits in the destination mailbox.|The receiving process takes the message.'],
+  'zig-tvm': ['Run a stack instruction', 'Push two operands onto the stack.|ADD consumes the top two values.|The result becomes the new top.'],
+  supsearch: ['Find a program', 'Find a rule that maps 2 to 4 and 3 to 6.|Three candidates fit the first example.|Only doubling passes both checks.'],
+  ontogenesis: ['Invent a word', 'Two expressions share the same fragment.|Give the repeated fragment a short name.|Use that name twice in a larger expression.'],
+  progen: ['Split a choice', 'Two possible functions share an input.|Keep both alternatives in one expression.|Observe the two possible results for that input.'],
+  solon: ['Shorten a pattern', 'A message repeats the same three symbols.|Save the block once and give it a name.|Count the rule as well as the shorter message.'],
+  lulzfish: ['Look ahead', 'Consider a rook capture on the same file.|The rook takes the pawn.|A bishop can take the rook in reply.'],
+  'social-stockfish': ['Explore replies', 'Start with a choice of two openings.|Sample possible replies to each opening.|Compare the continuations before choosing a line.'],
+  'latent-sokoban': ['Predict a push', 'The player stands behind a crate.|Push along the upper wall toward the corner.|Another push traps it in the corner.'],
+  'nn.zig': ['Batch the inputs', 'Stack two examples as rows.|Multiply both rows by one column of weights.|Each row produces a separate prediction.'],
+  nabla: ['Walk backwards', 'Evaluate a square at x = 3.|Start the reverse pass with a derivative of one.|Each use of x contributes three to the gradient.'],
+  paragon: ['Check an update', 'Split a batch into two equal groups.|Each group contributes a gradient.|Check their average against the full batch.'],
+  'barunlm-35m-browser': ['Generate locally', 'Load model weights into the browser.|A prompt goes through the local model.|Append a token and feed the longer prompt back.'],
+  rockylm: ['Give text a voice', 'A prompt goes into the language model.|The model chooses a sequence of tokens.|A speech system renders the words as sound.'],
+  'blaze-bpe': ['Merge byte pairs', 'Begin with individual bytes.|Merge both occurrences of the same pair.|Another merge can include the new token.'],
+  'typed-inference': ['Constrain a token', 'A number is still open in a JSON object.|The grammar rules out an opening brace here.|A closing brace completes a valid object.'],
+  recall: ['Retrieve a preference', 'The first record says tea.|A correction changes the choice to coffee.|The older match is accurate but out of date.'],
+  'ego-death': ['Change a prediction', 'A higher level predicts a sensory signal.|A mismatch can change the prediction.|A second kind of change alters the link between levels.'],
+  future: ['Branch a forecast', 'Begin with one starting value.|Vary a growth assumption across three scenarios.|Small differences compound over a longer horizon.'],
+  helicon: ['Follow a plume', 'A narrow stream enters a magnetic nozzle.|The magnetic field lines spread apart.|Compare the outgoing path with the curving field.'],
+  driftmap: ['Track a vortex', 'Seed nearby points in a flow.|Carry the points around the vortex.|Different speeds stretch the original line.'],
+  skein: ['Share landmarks', 'Two observers see different landmarks.|One landmark appears in both local maps.|Use the overlap to align the maps.'],
+  'microduck-backflip': ['Judge a landing', 'Start with both feet on the ground.|Rotate backwards in the air.|Check the landing as well as the rotation.'],
+  'life-sim': ['Zoom into a cell', 'Start at the scale of a whole cell.|Move through the boundary into the interior.|Resolve smaller structures inside the cell.'],
+  'rat-runner': ['Layer the fur', 'Start with the outline of a body.|Add offset shells over the surface.|Gaps in the shells give the silhouette texture.'],
+  'reality-fit': ['Calibrate a scan', 'A picture alone gives lengths in pixels.|Use a known marker to set the scale.|Convert the measured width into a physical length.'],
+  GeoPERSIST: ['Revisit a place', 'Save the positions of two landmarks.|A later view covers only part of the map.|Keep the unseen landmark alongside new observations.'],
+  zs3: ['Fetch an object', 'Send a key with a block of bytes.|The bucket holds several named objects.|Look up one key to get its bytes back.'],
+  zsearch: ['Branch an index', 'Begin with a single search index.|Two branches refer to the same content.|Change one document while sharing the rest.'],
+  'hstrat-rs': ['Recover ancestry', 'A lineage accumulates checkpoints.|Two descendants inherit a common prefix.|Compare retained markers to locate the split.'],
+  walsync: ['Replay a log', 'Two machines share a starting database.|Upload the changed pages from one machine.|Replay the changes on the other machine.'],
+  zpdf: ['Read a page', 'Map the document bytes into memory.|Locate the page content in the mapped range.|Decode a text command into characters.'],
+  'reverse-geocode': ['Find a nearby place', 'Locate the coordinate in a grid.|Look across the boundary of its cell.|The closest place is just inside the next cell.'],
+  caas: ['Keep a promise', 'A worker accepts a task.|The record survives when the worker exits.|A second worker can pick up the obligation.'],
+  tinypdf: ['Build a page', 'Choose text and a position.|Write the drawing instructions into a page object.|An index gives the reader a way back to the object.'],
+  tinydocx: ['Reflow a paragraph', 'Start with six words in a paragraph.|Narrow the available page width.|The same words wrap onto more lines.'],
+  tinysoup: ['Parse a page', 'Read the opening and closing tags.|Nest the elements inside their parent.|Select the link from the resulting tree.'],
+  tinybarcode: ['Encode a pattern', 'Start with a sequence of widths.|Alternate dark bars with blank spaces.|Read the pattern across a scan line.'],
+  telekit: ['Assemble a mini app', 'Start with the messenger frame.|Place a control inside the app.|The control reflects a change in selection.'],
+  mirror: ['Reverse a conversion', 'Start with a temperature in Celsius.|Scale by nine fifths and add 32.|Undo both operations to recover the input.'],
+  pybin: ['Pack an application', 'A script needs an interpreter and libraries.|Bundle the pieces for delivery.|The receiving machine launches one executable.'],
+  press: ['Shrink a clip', 'Two frames share the same background.|Focus on the moving part of the picture.|Store the shared scene and a smaller change.'],
+  'esp32-cam-web-streamer': ['Stream a picture', 'The sensor captures a frame.|Send a JPEG picture over WiFi.|Replace the browser image with the next frame.'],
+  'living-in-a-van': ['Play a scene', 'A drawing lives in a single web page.|A timeline moves the van across the frame.|The browser synchronizes the scene with speech.'],
+  ubrowser: ['Follow a click', 'Locate a control on the page.|Move the pointer onto the target.|Inspect the page after the action.'],
+  helium: ['Follow an issue', 'Start from two open issues.|Separate agents work on parallel changes.|Each change reaches its own review.'],
+  'carry-terminal': ['Watch a command', 'A command starts in the terminal.|It stops to request input.|A reply lets the process continue.'],
+  'mimo-build': ['Fix a build', 'A build reports an error.|Edit the affected line.|Run the build again to check the change.'],
+  'lulz-router': ['Bridge two APIs', 'A client sends a list of messages.|Translate the request into the destination format.|Map the response back to the client.'],
+  'open-tag': ['Resume a thread', 'A teammate receives a request.|New messages arrive during the task.|Return the result to the original thread.'],
+  memo: ['Replay a correction', 'Append a first choice to the log.|Append a correction without erasing the first entry.|Build the current view from the latest choice.'],
+  caplock: ['Limit access', 'A dependency has a job to do.|Check its requests against explicit grants.|Only the granted operation proceeds.'],
+  soma: ['Group matching work', 'Agents have different next operations.|Group matching instructions into lanes.|Run the same operation on different values.'],
+  flute: ['Browse many answers', 'Multiple outputs arrive together.|Group the streams into small previews.|Expand one stream to inspect it.']
+};
+
+// Draw in a fixed coordinate system so cards and the enlarged player match.
+function scene(name, step) {
+  const ink='#171831', paper='#fff9df', gold='#ffca52', pink='#ff8496', mint='#70e8b2';
+  const s=step, mid=s===1, end=s===2, pick=(...a)=>a[s];
+  const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const shape=(tag,attrs,fill)=>`<${tag} ${attrs} fill="${fill}" stroke="${ink}" stroke-width="2.5"/>`;
+  const box=(x,y,w,h,c=paper)=>shape('rect',`x="${x}" y="${y}" width="${w}" height="${h}" rx="3"`,c);
+  const dot=(x,y,r=6,c=gold)=>shape('circle',`cx="${x}" cy="${y}" r="${r}"`,c);
+  const path=(d,c='none')=>shape('path',`d="${d}"`,c);
+  const line=(x,y,u,v)=>path(`M${x} ${y}L${u} ${v}`);
+  const label=(x,y,t,size=15,c=ink)=>`<text x="${x}" y="${y+size*.33}" text-anchor="middle" fill="${c}" font-family="monospace" font-weight="bold" font-size="${size}">${t}</text>`;
+  const tile=(x,y,t,c=paper,w=80)=>box(x-w/2+3,y-14,w,34,ink)+box(x-w/2,y-17,w,34,c)+label(x,y,t,Math.min(16,(w-8)*1.55/String(t).length));
+  const arrow=(x,y,u)=>line(x,y,u,y)+path(`M${u-7} ${y-6}l7 6-7 6`);
+  const row=(values,y,active=-1,w=50)=>values.map((v,i)=>tile(180+(i-(values.length-1)/2)*(w+7),y,v,i===active?gold:paper,w)).join('');
+  const chain=(a,b,c)=>arrow(105,96,133)+arrow(225,96,253)+[a,b,c].map((v,i)=>tile(60+i*120,96,v,s===i?gold:paper,86)).join('')+path(`M${60+s*120} 133l-6 9h12Z`,ink);
+  const fork=(root,choices,chosen=-1)=>choices.map((v,i)=>{
+    const y=95+(i-(choices.length-1)/2)*49;
+    return path(`M100 95H140L190 ${y}H220`)+tile(255,y,v,i===chosen?mint:paper,116);
+  }).join('')+tile(82,95,root,gold,108);
+  const grid=(x,y,n,m,w,f)=>many(n*m,i=>box(x+i%n*w,y+Math.floor(i/n)*w,w,w,f(i)));
+  const windowBox=()=>box(65,22,236,150,ink)+box(60,17,236,150)+line(60,42,296,42)+many(3,i=>dot(75+i*14,30,3,[pink,gold,mint][i]));
+  const chart=(values)=>path('M48 30V155H320')+values.map((v,i)=>box(66+i*244/values.length,154-v,210/values.length,v,[gold,mint,pink][i%3])).join('');
+  const picture=(x,y,k)=>box(x,y,108,82)+dot(x+28+k*22,y+23,12,gold)+path(`M${x+5} ${y+75}l32-38 16 16 17-25 32 47Z`,mint);
+  const page=(x,y)=>box(x+4,y+4,104,132,ink)+box(x,y,104,132)+many(3,i=>line(x+14,y+20+i*10,x+86-i*10,y+20+i*10));
+  const wave=(y,k=1)=>many(39,i=>{const a=3+Math.abs(Math.sin(i*.55)*Math.cos(i*.17))*40*k;return line(47+i*7,y-a,47+i*7,y+a)});
+  const tree=(a,b,c)=>path('M180 55L95 132M180 55L265 132')+tile(180,48,a,gold,118)+tile(95,132,b,mid?mint:paper,110)+tile(265,132,c,end?mint:paper,110);
+  const lanes=(a,b)=>a.map((v,i)=>{const y=47+i*48;return tile(80,y,v,mid?gold:paper,104)+arrow(143,y,205)+tile(265,y,b[i],end?mint:paper,104)}).join('');
+  let art='';
+  switch(name) {
+    case 'cuda-metal': art=many(4,i=>{const x=72+i*72;return tile(x,40,i+1,paper,50)+line(x,60,x,126)+tile(x,91,mid?'+ '+(4-i):4-i,mid?gold:paper,50)+tile(x,144,end?5:'?',end?mint:paper,50)});break;
+    case 'box3d-metal': art=path('M28 158H332M38 168H322')+box(146,pick(26,88,91),66,66,gold)+path(mid?'M124 153l-19-16M232 153l19-16M120 158H87M240 158h33':end?'M179 150v-33l-9 9m9-9 9 9':'M179 101v36l-9-9m9 9 9-9');break;
+    case 'gromacs-metal': art=end?chart([5,20,96,52,23,11,5,3]):grid(70,23,9,6,24,i=>mid&&[10,11,19,20,33,34,42,43].includes(i)?gold:paper)+dot(118,71,12,pink)+dot(238,119,12,mint)+label(118,71,'+')+label(238,119,'−');break;
+    case 'warpx-metal': art=many(40,i=>{const x=48+i%8*37,y=36+Math.floor(i/8)*30;return mid?path(`M${x} ${y}l12 -12m-8 0h8v8`):dot(x,y,2,ink)})+many(3,i=>dot(75+i*64+s*40,110+Math.sin(i*4+s)*34,10,[pink,gold,mint][i]));break;
+    case 'VF64-metal': art=tile(180,48,'1 + 0.00000001',paper,180)+line(180,68,180,121)+row(end?['1','0.00000001']:[mid?'1':'1.00000001'],126,end?1:0,120);break;
+    case 'tiny-kernel': art=end?tile(180,96,'multiply + add',mint,186):path('M75 126L180 54L285 126')+tile(75,126,'multiply')+tile(180,54,'memory',mid?pink:paper)+tile(285,126,'add');break;
+    case 'zeno': art=line(44,34,316,34)+many(3,i=>{const x=76+i*93,a=(1-s)*(.23+i*.17)+.09*i;const u=x+93*Math.sin(a),v=34+93*Math.cos(a);return line(x,34,u,v)+dot(x,34,5,ink)+dot(u,v,17,[gold,pink,mint][i])});break;
+    case 'press': art=many(3,i=>box(30+i*102,53,95,81)+dot(53+i*111,78,10)+path(`M${34+i*102} 126l36-31 17 12 13-14 21 33Z`,mid&&i?paper:mint))+many(15,i=>box(33+i*20,39,10,7,ink)+box(33+i*20,141,10,7,ink))+(end?label(180,169,'base + two changes'):'');break;
+    case 'encept': art=picture(45,54,0)+arrow(159,94,197)+(end?box(208,54,108,82,'none')+dot(258,77,12):picture(208,54,1))+(mid?box(222,62,52,31,'none'):'')+label(180,155,'image A → image B');break;
+    case 'subquadratic-sparse-attention': art=grid(112,26,6,6,23,i=>!s?gold:end?(i<18&&i%6<3?mint:paper):((i%6<3)===(i<18)?gold:paper))+label(74,96,'query',13);break;
+    case 'bendc': art=chain('Bend 2','build','bendc')+path('M300 119v39H60v-37l-7 7m7-7 7 7');break;
+    case 'hvm': art=many(2,i=>{const x=100+i*160;return s>i?path(`M${x-45} 42v102M${x+45} 42v102`):path(`M${x-45} 42h90l-45 52Z`,gold)+path(`M${x-45} 145h90l-45-51Z`,mint)});break;
+    case 'arturo-compiler': art=!s?tile(180,95,'2 + 3',gold,140):mid?tree('+','2','3'):tree('compiler','parser','codegen');break;
+    case 'tacitj': art=row([1,2,3],40)+row(s?[2,4,6]:['?','?','?'],96,mid?1:-1)+tile(180,150,end?'12':'sum',end?mint:paper)+label(56,96,'× 2');break;
+    case 'WrenJIT': art=fork('loop',['i + 1','exit'],s?0:-1)+(end?path('M256 50V26H80V74')+label(164,15,'trace',12):'');break;
+    case 'wasm-mquickjs': art=windowBox()+box(82,57,192,94,mint)+label(178,75,'WASM')+(s?tile(178,112,end?'2 + 3 = 5':'MicroQuickJS',gold,150):'');break;
+    case 'lulang': art=label(180,46,'× 3',26)+row(pick([2],[2,4,6],[6,12,18]),110,1,65);break;
+    case 'sectorc': art=chain('source','build','binary')+line(180,75,180,44)+tile(180,36,end?'older compiler':'compiler',s?pink:paper,160);break;
+    case 'tacit': art=tree(end?'15':'sum',s?'6':'2 × 3',s?'9':'3 × 3');break;
+    case 'beam.zig': art=tile(54,96,'A',mint,52)+box(120,58,120,76)+label(180,150,'mailbox')+tile(306,96,'B',pink,52)+tile(pick(54,180,306),mid?95:42,'msg',gold,56);break;
+    case 'zig-tvm': art=path('M112 30v132h136V30')+tile(180,136,end?7:3,end?mint:paper,114)+(end?'':tile(180,94,4,gold,114))+(mid?tile(180,48,'ADD',pink,82):'');break;
+    case 'supsearch': art=fork(end?'3 → 6':'2 → 4',end?['x + 2 = 5','x × 2 = 6','x² = 9']:mid?['x + 2 = 4','x × 2 = 4','x² = 4']:['x + 2','x × 2','x²'],end?1:-1)+(s?many(3,i=>label(333,46+i*49,end&&i!==1?'×':'✓',21)):'');break;
+    case 'ontogenesis': art=tree(s?'D(x) = x+x':'x + x',end?'D(a)': 'a + a',end?'D(b)':'b + b');break;
+    case 'progen': art=path('M50 95Q180 -40 310 95Q180 230 50 95',mid?mint:'none')+dot(50,95,10)+dot(310,95,10)+tile(180,53,end?'4 + 1 = 5':'x + 1',paper,109)+tile(180,139,end?'4 × 2 = 8':'x × 2',paper,109)+label(180,96,'x = 4');break;
+    case 'solon': art=many(9,i=>tile(40+i*35,66,'ABC'[i%3],s?[gold,mint,pink][i%3]:paper,27))+(s?row(end?['X','X','X']:['X = ABC'],131,0,end?48:120):'');break;
+    case 'lulzfish': art=grid(108,23,5,5,29,i=>i%2?'#9696c0':paper)+(end?'':label(123,124,'♝',26))+(!s?label(181,66,'♟',26):'')+label(181,s?66:124,end?'♝':'♖',26)+(end?'':path(!s?'M181 109V83':'M135 112L168 79'));break;
+    case 'social-stockfish': art=tree('say hello','ask','offer')+(s?many(4,i=>line(i<2?95:265,149,64+i*77,174)+dot(64+i*77,174,8,end&&i<2?mint:gold)):'');break;
+    case 'latent-sokoban': art=grid(45,27,6,3,45,i=>i<6||i%6===5?ink:paper)+dot(112+s*45,94,13,mint)+box(139+s*45,76,36,36,gold)+label(157+s*45,94,'×',24);break;
+    case 'nn.zig': art=lanes(['1  2','3  4'],end?['5','11']:['?','?'])+tile(180,147,'weights [1, 2]',mid?gold:paper,160);break;
+    case 'nabla': art=tree(pick('x² = 9','dy = 1','dx = 6'),end?'+3':'x = 3',end?'+3':'x = 3');break;
+    case 'paragon': art=tree(end?'mean = 4':'batch',s?'grad = 2':'group A',s?'grad = 6':'group B');break;
+    case 'barunlm-35m-browser': art=windowBox()+tile(180,79,'BarunLM',gold,134)+row(pick(['weights'],['the','sky'],['the','sky','is']),132,2,65);break;
+    case 'rockylm': art=wave(128,end?1:.3)+row(pick(['prompt'],['a','reply'],['speech']),54,0,86);break;
+    case 'blaze-bpe': art=row(pick(['a','b','a','b','c'],['ab','ab','c'],['ab','abc']),95,1);break;
+    case 'typed-inference': art=end?tile(180,95,'{"n": 23}',mint,164):fork('{"n": 2',['3','{','}'],mid?0:-1)+(mid?label(326,95,'×',24):'');break;
+    case 'recall': art=fork('drink?',s?['tea · old','coffee · new']:['tea'],end?1:0)+(end?label(325,68,'×',20):'');break;
+    case 'memo': art=tile(102,55,'tea',paper,104)+(s?tile(102,133,'coffee',mint,104):'')+path(s?'M160 133L204 95':'M160 55L204 95')+tile(260,95,end?'coffee':mid?'?':'tea',gold,104)+label(260,54,'view');break;
+    case 'ego-death': art=wave(135,.55)+tile(180,43,'prediction',s?gold:paper,135)+many(end?3:1,i=>line(180,62,180+i*47,108))+label(85,84,mid?'error':'input');break;
+    case 'future': art=path('M39 29V158H324')+many(3,i=>path(`M45 140Q140 136 180 114Q${pick(180,210,245)} 109 ${pick(181,240,316)} ${pick(114,96+i*14,31+i*54)}`)+dot(pick(181,240,316),pick(114,96+i*14,31+i*54),7,[gold,mint,pink][i]));break;
+    case 'helicon': art=many(7,i=>path(`M32 ${77+i*6}Q189 ${77+i*6} 331 ${17+i*26}`))+many(14,i=>dot(38+s*83+i*7,95+Math.sin(i*7)*(5+s*8),4,gold));break;
+    case 'driftmap': art=dot(180,95,75,'none')+dot(180,95,45,'none')+many(14,i=>{const r=12+5*i,a=s*(4-.22*i);return dot(180+r*Math.cos(a),95+r*Math.sin(a),5,i%2?gold:mint)});break;
+    case 'skein': art=many(2,i=>{const x=106+i*pick(151,113,73);return dot(x,95,71,'none')+dot(x,95,10,i?pink:mint)+line(x,95,i?254:101,57)+dot(i?254:101,57,6)})+(s?dot(165,122,9)+path('M106 95L165 122L218 95'):'');break;
+    case 'microduck-backflip': art=line(38,159,322,159)+`<g transform="translate(${90+s*90} ${mid?78:113}) rotate(${s*180})">`+box(-24,-15,48,46,gold)+box(-15,-43,43,32)+dot(12,-29,4,ink)+box(28,-29,15,10,pink)+box(-29,31,24,13)+box(9,31,24,13)+'</g>';break;
+    case 'life-sim': art=`<g transform="translate(180 95) scale(${1+s*.85})">`+shape('rect','x="-95" y="-43" width="190" height="86" rx="43"',mint)+many(22,i=>dot(Math.sin(i*7)*67,Math.cos(i*11)*31,3,gold))+path('M-92 0Q-124 -55 -134 4T-174 22M-54 5q22-38 48 0t50 0')+'</g>';break;
+    case 'rat-runner': art=dot(169,98,53,paper)+dot(228,105,32,paper)+dot(217,74,15,pink)+dot(239,99,4,ink)+dot(260,112,4,pink)+path('M118 108Q57 173 33 112')+many(s*29,i=>{const a=i*.147+2;return line(169+53*Math.cos(a),98+53*Math.sin(a),169+63*Math.cos(a),98+63*Math.sin(a))});break;
+    case 'reality-fit': art=grid(52,62,3,3,20,i=>i%2?paper:ink)+box(164,62,144,60,gold)+label(82,145,s?'10 mm':'50 px')+label(236,145,end?'24 mm':'120 px')+path('M164 48v-8h144v8');break;
+    case 'GeoPERSIST': art=grid(68,23,7,5,29,i=>mid&&i%7<3?'#85839e':paper)+dot(111,65,9)+dot(225,124,9,mint)+(end?dot(254,66,9,pink):'');break;
+    case 'zs3': art=fork('bucket',['a.jpg','b.jpg','c.jpg'],s?1:0)+(end?label(327,95,'→',22):'');break;
+    case 'zsearch': art=tile(88,49,'main')+(s?tile(272,49,'branch')+path(end?'M272 69L75 119M272 69L285 119':'M272 69L75 119M272 69L180 119'):'')+path('M88 69L75 119M88 69L180 119')+many(end?3:2,i=>tile(75+i*105,135,end&&i===2?'B′':i?'B':'A',end&&i===2?pink:mint,60));break;
+    case 'hstrat-rs': art=many(2,i=>many(6,j=>box(59+j*41,49+i*57,35,35,j<3?mint:s?i?pink:gold:paper)))+(end?path('M57 39V26H177V39')+label(117,14,'shared',12):'');break;
+    case 'walsync': art=lanes(['A',s?'B′':'B','C'],['A',end?'B′':'B','C'])+(mid?tile(176,95,'WAL',gold,58):'');break;
+    case 'zpdf': art=page(46,27)+box(58,91,81,33,s?gold:paper)+label(99,108,'(Hi) Tj')+arrow(161,105,206)+tile(262,105,end?'Hi':mid?'scan':'map',end?mint:paper);break;
+    case 'reverse-geocode': art=grid(74,24,5,3,44,i=>i===7?gold:s&&i===8?mint:paper)+dot(201,90,6,pink)+dot(216,91,5,ink)+dot(168,103,5,ink)+(end?dot(216,91,13,'none'):'');break;
+    case 'caas': art=chain(s?'offline':'A','task',end?'B ✓':'B');break;
+    case 'tinypdf': art=page(200,27)+tile(94,92,s?'(Hi) Tj':'Hi',gold,100)+arrow(148,92,192)+(s?label(252,93,'Hi',26):'')+(end?path('M255 147H175V93')+label(254,132,'xref'):'');break;
+    case 'tinydocx': art=box(85,22,s?126:190,146)+many(6,i=>{const n=end?2:3;return box(97+i%n*56,41+Math.floor(i/n)*39,49,24,end?mint:gold)});break;
+    case 'tinysoup': art=!s?tile(180,95,'&lt;p&gt;Hi &lt;a&gt;…&lt;/a&gt;&lt;/p&gt;',gold,230):tree('p','Hi','a');break;
+    case 'tinybarcode': art=many(24,i=>box(61+i*10,46,2+i*7%6,94,s?ink:paper))+(end?box(40,87,280,5,pink):'')+label(180,157,'2 3 4 5 6 7',12);break;
+    case 'telekit': art=windowBox()+(s?box(143,86,74,36,end?mint:pink)+dot(end?199:161,104,13,paper):'');break;
+    case 'mirror': art=tile(85,96,'20 °C',mid?paper:gold,104)+tile(275,96,'68 °F',mid?gold:paper,104)+arrow(144,85,215)+path('M215 108H144l8-7m-8 7 8 7')+label(180,44,end?'(F − 32) × 5/9':'C × 9/5 + 32');break;
+    case 'pybin': art=end?tile(180,95,'app.exe',mint,150):fork('app',['script','Python','packages'],mid?1:-1);break;
+    case 'esp32-cam-web-streamer': art=picture(42,53,s)+arrow(162,95,202)+picture(213,53,end?2:0)+label(180,37,mid?'JPEG':'WiFi');break;
+    case 'living-in-a-van': art=dot(284,48,23,gold)+path('M0 140L90 44L170 134L222 71L360 148V190H0Z',mint)+line(0,151,360,151)+`<g transform="translate(${32+s*88} 89)">`+box(0,0,87,51)+box(85,17,27,34,pink)+box(52,7,26,19,mint)+dot(22,52,11,ink)+dot(90,52,11,ink)+'</g>'+(end?label(196,39,'♪ ♫',22):'');break;
+    case 'ubrowser': art=windowBox()+tile(180,100,end?'Done':'Submit',end?mint:gold,104)+path(`M${s?207:271} ${s?99:120}l6 36 8-12 14-2Z`,ink);break;
+    case 'helium': art=lanes(['issue 1','issue 2'],end?['PR 1','PR 2']:['agent A','agent B'])+label(180,149,pick('queue','in parallel','review'));break;
+    case 'mimo-build': art=windowBox()+many(5,i=>box(80,55+i*20,[119,87,157,185,75][i],10,i===3?pick(pink,gold,mint):ink))+label(273,119,pick('×','✎','✓'),20);break;
+    case 'carry-terminal': art=windowBox()+box(61,43,234,123,ink)+label(180,75,'$ run',17,paper)+label(180,118,pick('running','continue?','yes → done'),17,end?mint:gold);break;
+    case 'lulz-router': art=chain('messages','router','input')+(end?path('M300 118v32H60v-29l-7 7m7-7 7 7'):'');break;
+    case 'open-tag': art=windowBox()+many(s+1,i=>tile(i===2?225:135,66+36*i,['request','update','reply'][i],i===2?mint:gold,110));break;
+    case 'caplock': art=box(48,69,52,52,gold)+path('M48 69l26 23 26-23M100 95H290M135 95L190 46H290M135 95L190 144H290')+many(3,i=>tile(269,46+i*49,['format','files','network'][i],!s?paper:i?pink:mint,96))+(s?box(164,63,20,64,ink):'')+(end?label(332,46,'✓',22)+label(332,95,'×',22)+label(332,144,'×',22):'');break;
+    case 'soma': art=lanes(s?['2 + 1','4 + 1','3 × 2']:['2 + 1','3 × 2','4 + 1'],end?['3','5','6']:['?','?','?']);break;
+    case 'flute': art=many(end?1:4,i=>box(52+i*66,35,end?256:57,115,i===0&&s?gold:paper)+many(7,j=>line(59+i*66,50+j*14,59+i*66+(end?170:27)+j*7%16,50+j*14)));break;
+  }
+  return `<svg viewBox="0 0 360 190" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">${art}</svg>`;
+}
+
+const ScenePlayer = {
+  props:['items'],
+  data() { return { item:null, index:0, playing:false, scripts:sceneScripts, stories:projectStories }; },
+  computed:{
+    captions() { return this.scripts[this.item.name][1].split('|'); }
+  },
+  methods:{
+    scene,
+    show(item) {
+      this.select(0);
+      this.item=item;
+      this.$nextTick(()=>{
+        const dialog=this.$refs.player;
+        if(!dialog.open) dialog.showModal();
+        dialog.scrollTop=0;
+        this.$refs.close.focus({preventScroll:true});
+      });
+    },
+    select(index) {
+      clearInterval(this.timer);
+      this.playing=false;
+      this.index=Math.max(0,Math.min(2,index));
+    },
+    toggle() {
+      if(this.playing) return this.select(this.index);
+      if(this.index===2) this.index=0;
+      this.playing=true;
+      this.timer=setInterval(()=>{
+        if(this.index===1) this.select(2);
+        else this.index++;
+      },3200);
+    }
+  },
+  beforeUnmount() { clearInterval(this.timer); },
+  template:`
+    <dialog class="viewer" ref="player" aria-labelledby="scene-heading" @close="select(0)"
+        @keydown.left.prevent="select(index-1)" @keydown.right.prevent="select(index+1)"
+        @click.self="$refs.player.close()">
+      <div v-if="item" :style="{'--swatch':item.color}">
+        <header><a :href="item.href" target="_blank" rel="noopener">{{item.name}} ↗</a>
+          <button ref="close" aria-label="Close walkthrough" @click="$refs.player.close()">×</button></header>
+        <h2 id="scene-heading">{{scripts[item.name][0]}}</h2>
+        <div class="still"><div :key="item.name+index" v-html="scene(item.name,index)"></div></div>
+        <div class="transport">
+          <button @click="toggle">{{playing?'Ⅱ Pause':index===2?'↻ Replay':'▶ Play'}}</button>
+          <button v-for="n in 3" :aria-label="'Step '+n" :aria-pressed="index===n-1" @click="select(n-1)">0{{n}}</button>
+          <button aria-label="Previous step" :disabled="!index" @click="select(index-1)">←</button>
+          <button aria-label="Next step" :disabled="index===2" @click="select(index+1)">→</button>
+        </div>
+        <p class="narration" aria-live="polite">{{captions[index]}}</p>
+        <aside><div v-html="item.drawing" aria-hidden="true"></div><p>{{stories[item.name][1]}}</p></aside>
+        <footer><a :href="item.href" target="_blank" rel="noopener">Source ↗</a>
+          <button @click="show(items.find(p=>p.name===stories[item.name][0]))">Explore {{stories[item.name][0]}} →</button></footer>
+      </div>
+    </dialog>`
+};
+
 const ProjectsIndex = {
+  components:{ScenePlayer},
   computed: {
+    featured() { return this.picks[this.pick]; },
     results() {
       const q=this.query.trim().toLowerCase();
       return this.groups.filter(g=>!this.category || this.category===g.id)
-        .flatMap(g=>g.items).filter(p=>(p.name+' '+p.text).toLowerCase().includes(q));
+        .flatMap(g=>g.items).filter(p=>(p.name+' '+p.text+' '+(projectStories[p.name]?.[1] || '')).toLowerCase().includes(q));
     }
   },
   data() {
@@ -2908,26 +3355,32 @@ const ProjectsIndex = {
     const seen = new Set();
     let serial = 0;
     const shades = coverColors;
-    const groups = PROJECT_GROUPS.map((g, gi) => ({ ...g, icon:cartridge([0,3,4,2,5,1,7,6][gi]), color: shades[[0,3,4,2,5,1,7,6][gi]], items: g.names.filter(n => byName[n] && !seen.has(n) && seen.add(n)).map(n => ({ ...byName[n], group:g.id, serial: ++serial, drawing: specimen(n, gi) })) }));
+    // Start each collection with its icon color. Keep the swatches tied to
+    // the original project order so filtering never recolors a drawing.
+    const swatches = {
+      metal:      [0,4,1,3,5,7,2,0,4],
+      compilers:  [3,1,7,5,4,2,0,6,1,4,5],
+      synthesis:  [4,5,3,2,0,1,7],
+      models:     [2,7,5,3,1,4,0,6,5,4],
+      simulation: [5,3,0,4,2,1,7,6],
+      storage:    [1,4,6,0,5,3,2],
+      tiny:       [6,5,4,7,2,0,1,3,5,4],
+      agents:     [7,2,3,5,4,1,6,0,3,5]
+    };
+    const groups = PROJECT_GROUPS.map((g, gi) => {
+      const palette = swatches[g.id];
+      const items = g.names.filter(n => byName[n] && !seen.has(n) && seen.add(n))
+        .map((n,i) => ({ ...byName[n], group:g.id, serial:++serial,
+          color:shades[palette[i % palette.length]], preview:scene(n,1), drawing:specimen(n, gi) }));
+      return { ...g, icon:cartridge(palette[0]), color:shades[palette[0]], items };
+    });
     const rest = PROJECT_LINES.filter(p => !seen.has(p.name));
     if (rest.length) groups.push({ id: 'etc', kj: '他', blurb: 'the rest', items: rest.map(p => ({ ...p, group:"etc", serial: ++serial, drawing: specimen(p.name, 8) })) });
-    const questions = [
-      'Can CUDA code run on a Mac?',
-      'How little does an S3 server need?',
-      'What makes a file a PDF?',
-      'Can Bend compile Bend?',
-      'Can I read text without copying the file?',
-      'Can a laptop simulate plasma?'
-    ];
-    const picks = [
-      ['cuda-metal', 'CUDA compiler and runtime for Apple Silicon'],
-      ['zs3', 'S3-compatible storage in Zig. Zero dependencies.'],
-      ['tinypdf', 'Minimal PDF creation library. <400 LOC, zero dependencies, makes real PDFs.'],
-      ['bendc', byName.bendc.text],
-      ['zpdf', 'Zero-copy PDF text extraction library written in Zig. High-performance, memory-mapped parsing with SIMD acceleration.'],
-      ['warpx-metal', 'WarpX electromagnetic PIC simulations on Apple Silicon GPU via AdaptiveCpp SYCL Metal backend']
-    ].map(([name,text],i) => ({ ...byName[name], text, question:questions[i], cover:cartridge(i) }));
-    return { paths, pets:0, picks, groups, colors:shades, logo:pixelName(), category:'', query:'' };
+    const items = groups.flatMap(g=>g.items);
+    const picks = walkthroughs.map((tour,i) => ({
+      ...items.find(p=>p.name===tour.name), ...tour, cover:cartridge(i)
+    }));
+    return { paths, items, scripts:sceneScripts, pets:0, pick:0, step:0, picks, groups, colors:shades, logo:pixelName(), category:'', query:'' };
   },
   methods: {
     number(n) { return String(n).padStart(2, '0'); },
@@ -2938,7 +3391,11 @@ const ProjectsIndex = {
     this.resize.observe(this.$refs.city);
     this.jump = () => {
       if(location.hash.startsWith('#project-')) this.reset();
-      this.$nextTick(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
+      this.$nextTick(()=>{
+        const target=document.getElementById(location.hash.slice(1));
+        if(target?.classList.contains('entry')) target.focus({preventScroll:true});
+        target?.scrollIntoView();
+      });
     };
     if(location.hash) this.jump();
     window.addEventListener('hashchange',this.jump);
@@ -2968,12 +3425,24 @@ const ProjectsIndex = {
   <Garden></Garden>
   <section class="pinned">
     <div class="night-title"><h2>Pinned</h2><a href="https://github.com/Lulzx" target="_blank" rel="noopener">GitHub ↗</a></div>
-    <div class="shelf">
-      <a v-for="(p,i) in picks" :key="p.name" :href="p.href" target="_blank" rel="noopener" :style="{'--paint':colors[i]}" :title="p.text" :aria-label="p.name+' – '+p.question+' '+p.text">
-        <div class="cover"><span>{{ number(i+1) }}</span><span>↗</span><div v-html="p.cover"></div></div>
-        <strong>{{ p.name }}</strong><span class="summary"><b>{{p.question}}</b>{{p.text}}</span>
-      </a>
+    <div class="shelf" role="group" aria-label="Choose a pinned project">
+      <button v-for="(p,i) in picks" :key="p.name" :style="{'--paint':colors[i]}" :aria-pressed="pick===i" @click="pick=i; step=0">
+        <div class="cover"><span>{{ number(i+1) }}</span><span v-if="pick===i">▼</span><div v-html="p.cover"></div></div>
+        <strong>{{ p.name }}</strong>
+      </button>
     </div>
+    <article class="walk" :style="{'--paint':colors[pick]}" aria-live="polite">
+      <div class="screen-art" aria-hidden="true"><div v-html="featured.drawing"></div><span>{{ featured.name }} / {{ number(step+1) }}</span><code>{{featured.steps[step][2]}}</code></div>
+      <div class="walk-copy">
+        <h3>{{ featured.question }}</h3>
+        <p>{{ featured.text }}</p>
+        <div class="steps" role="group" aria-label="How it works">
+          <button v-for="([label],i) in featured.steps" :aria-pressed="step===i" @click="step=i">{{i+1}}. {{label}}</button>
+        </div>
+        <p>{{ featured.steps[step][1] }}</p>
+        <a :href="featured.href" target="_blank" rel="noopener">View {{ featured.name }} on GitHub ↗</a>
+      </div>
+    </article>
   </section>
   </div>
   <section id="projects" class="library">
@@ -2985,13 +3454,20 @@ const ProjectsIndex = {
       <button v-for="g in groups" :key="g.id" :aria-pressed="category===g.id" @click="category=g.id">{{ g.id }}</button>
     </div>
     <div v-if="!results.length" class="empty">No matching projects. <button @click="reset">Clear filters</button></div>
+    <ScenePlayer ref="viewer" :items="items"></ScenePlayer>
     <section v-for="g in groups" :key="g.id" v-show="results.some(p=>p.group===g.id)" :id="'group-'+g.id" class="collection" :style="{'--paint':g.color}">
       <div class="genre"><div class="genre-icon" v-html="g.icon"></div><h3>{{ g.id }}</h3><p>{{ g.blurb }}</p><a v-for="path in paths.filter(t=>t.id===g.id)" class="root-link" :href="'/#path-'+path.id">{{path.question}} ↑</a></div>
-      <div>
-        <a v-for="p in results.filter(p=>p.group===g.id)" :key="p.name" :id="'project-'+p.name" class="entry" :href="p.href" target="_blank" rel="noopener">
-          <span class="glyph" aria-hidden="true" v-html="p.drawing"></span>
-          <div><strong>{{ p.name }}</strong><p>{{ p.text }}</p></div><span>↗</span>
-        </a>
+      <div class="exhibits">
+        <article v-for="p in results.filter(p=>p.group===g.id)" :key="p.name" :id="'project-'+p.name" class="entry" tabindex="-1" :class="{linked:$route.hash==='#project-'+p.name}">
+          <button class="preview" :style="{'--swatch':p.color}" aria-haspopup="dialog"
+            :aria-label="'Visual guide to '+p.name+': '+scripts[p.name][0]" @click="$refs.viewer.show(p)">
+            <small>{{number(p.serial)}}</small>
+            <span class="plate" v-html="p.preview"></span>
+            <span class="play-strip">{{scripts[p.name][0]}} <b>▶</b></span>
+          </button>
+          <a :href="p.href" target="_blank" rel="noopener"><strong>{{p.name}} <span>↗</span></strong></a>
+          <p>{{p.text}}</p>
+        </article>
       </div>
     </section>
   </section>
