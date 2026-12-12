@@ -1,0 +1,138 @@
+@font-face {
+  font-family:Jersey;
+  src:url('/assets/jersey10.ttf') format('truetype');
+  font-display:swap;
+}
+:root { --pixel:Jersey, monospace; --peach:#ffae86; }
+.sky nav,.journal .trail,.journal .trail-end,.night .afterhours {
+  font:24px/1 var(--pixel);
+}
+.sky nav {
+  position:relative; width:fit-content; margin:20px auto 0; padding:5px 22px;
+  background:#10122ee6; border:2px solid #8174ae;
+  box-shadow:0 3px #090a20,inset 0 -3px #312856;
+}
+.sky nav a,.trail a,.trail-end a,.afterhours a { position:relative; }
+:is(.sky nav,.trail,.trail-end,.afterhours) a:is(:hover,:focus-visible) {
+  color:var(--peach); text-decoration:none;
+}
+:is(.sky nav,.trail,.trail-end,.afterhours) a:is(:hover,:focus-visible)::before {
+  content:""; position:absolute; right:calc(100% + 5px); top:calc(50% - 5px);
+  width:8px; height:10px; background:currentColor;
+  clip-path:polygon(0 0,33% 0,33% 20%,66% 20%,66% 40%,100% 40%,100% 60%,66% 60%,66% 80%,33% 80%,33% 100%,0 100%);
+}
+.sky p { font:clamp(23px,2.25vw,38px)/1 var(--pixel); letter-spacing:.025em; }
+.sky p::after { content:""; display:inline-block; width:.34em; height:.12em; background:currentColor; margin-left:4px; }
+.rail {
+  position:absolute; inset:0 0 12%; overflow:hidden; pointer-events:none;
+  box-shadow:0 2px #83517c,0 7px #111129;
+}
+.rail::after {
+  content:""; position:absolute; bottom:0; left:25%; width:min(44vw,540px); min-width:270px;
+  aspect-ratio:180/14; background:url('/assets/metro.svg') center/contain no-repeat;
+}
+.sky .cat {
+  position:absolute; bottom:calc(12% - 3px); right:10%; width:clamp(48px,5.6vw,96px);
+  aspect-ratio:24/20; padding:0;
+}
+.cat::before,.woods::before,.book .contents summary::before {
+  content:""; display:block; background:url('/assets/cat.svg') center bottom/contain no-repeat;
+}
+.cat::before { position:absolute; inset:0; }
+.cat:is(:hover,:focus-visible)::before { translate:0 -5px; }
+.cat i {
+  position:absolute; bottom:110%; left:30%; width:35%; aspect-ratio:9/8;
+  background:#ff5574; box-shadow:inset 0 5px #ff94a1;
+  clip-path:polygon(11% 0,44% 0,44% 14%,56% 14%,56% 0,89% 0,89% 14%,100% 14%,100% 50%,89% 50%,89% 62%,78% 62%,78% 75%,67% 75%,67% 87%,56% 87%,56% 100%,44% 100%,44% 87%,33% 87%,33% 75%,22% 75%,22% 62%,11% 62%,11% 50%,0 50%,0 14%,11% 14%);
+}
+.night .night-title h2,.night .genre h3 { font:44px/.95 var(--pixel); letter-spacing:0; }
+.night .library h2 { font-size:clamp(42px,6vw,86px); }
+.night .pinned h2::before,.book .chapter-number::before {
+  content:""; display:inline-block; width:.56em; aspect-ratio:1; background:#ffe778; margin-right:.3em;
+  clip-path:polygon(40% 0,60% 0,60% 30%,100% 30%,100% 50%,80% 50%,80% 100%,60% 100%,60% 80%,40% 80%,40% 100%,20% 100%,20% 50%,0 50%,0 30%,40% 30%);
+}
+.night .night-title a,.night .entry strong,.night .shelf strong,.night .filters button { font:24px/1 var(--pixel); }
+.night .shelf strong { margin-top:10px; }
+.shelf a:is(:hover,:focus-visible) .cover { filter:brightness(1.13); }
+.night .library input { border:2px solid; box-shadow:3px 3px; padding:10px; }
+.night .filters button { background:color-mix(in srgb,var(--text) 8%,transparent); }
+.night .filters button:is(:hover,[aria-pressed=true]) { color:var(--base); background:var(--text); }
+.night .genre-icon { box-shadow:4px 4px var(--text); }
+.journal .woods { overflow:hidden; }
+.journal .woods::before { position:absolute; bottom:0; left:14%; width:60px; height:50px; }
+.woods::after {
+  content:""; position:absolute; top:40%; left:9%; width:4px; height:4px; background:#ffe880;
+  box-shadow:5vw 20px #ffb664,11vw -13px #ffe880,18vw 40px #fbe974,65vw 22px #ffe880,74vw -15px #ffb664,80vw 12px #ffe880;
+}
+.journal .writing .write-row .ttl,.journal .w-lead h2,.journal :is(.note-page,.note) h1,
+.journal :is(.note-page,.note) article h2,body main:is(.wbw,.wrap) :is(h1,h2),
+body .about-page :is(h1,h2),.book .chapter-heading h2,.book .contents summary,
+body .site-header .nav a,body .site-header .nav a .en {
+  font-family:var(--pixel); font-weight:400; letter-spacing:0;
+}
+.journal .writing .write-row .ttl { font-size:27px; line-height:1.05; }
+.journal .w-stages button,body .site-header .nav a,body .site-header .nav a .en { font:21px/1 var(--pixel); }
+/* The smaller pages share the forest horizon with the garden. */
+.site-header:has(+ main.wrap, + main.wbw, + main .about-page) {
+  background:#10122e; color:#fff4d9; --muted:#fff4d9; --ink:#ffbf94;
+}
+.site-header:has(+ main.wrap, + main.wbw, + main .about-page)::after {
+  content:""; display:block; height:clamp(82px,9vw,146px);
+  background:url('/assets/cat.svg') 84% bottom / 54px 45px no-repeat,
+             url('/assets/woods.svg') center 74% / cover;
+}
+body .site-header .header-inner { border:0; }
+body main.wrap h2 { font-size:28px; }
+.book .contents summary { display:flex; align-items:center; font-size:24px; }
+.book .contents summary span { margin-left:auto; }
+.book .contents summary::before { width:42px; height:35px; margin-right:12px; }
+.book .chapter-heading h2 { line-height:1; }
+.book .chapter-number { background:#232142; color:#fff4c9; padding:5px 9px; font:24px var(--pixel); }
+.book .print:focus-within { outline:3px solid #724e92; }
+@media(max-width:650px) {
+  .sky nav,.journal .trail,.journal .trail-end { font-size:clamp(16px,5vw,21px); gap:4vw; }
+  .sky nav { margin-top:14px; padding:3px 12px; }
+  .sky h1 { width:min(48%,224px); }
+  .sky p { top:48%; font-size:clamp(18px,5vw,23px); }
+  .night .shelf strong { font-size:clamp(15px,4.5vw,21px); }
+  .night .filters button { font-size:18px; }
+  .night .night-title h2 { font-size:36px; }
+  .journal .woods::before { width:42px; height:35px; left:6%; }
+  .journal .writing .write-row .ttl { font-size:23px; }
+  body .site-header .nav a,body .site-header .nav a .en { font-size:17px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .site-header:has(+ main.wrap, + main.wbw, + main .about-page)::after { animation:forest 12s steps(22) infinite alternate; }
+  @keyframes forest { to { background-position:84% bottom,center 68%; } }
+  .rail::after { left:0; animation:commute 19s linear -7s infinite; }
+  .cat::before,.woods::before,.book .contents summary::before { animation:idle 3s steps(2) infinite; transform-origin:bottom; }
+  .cat i { animation:love 1.2s steps(12) forwards; }
+  .sky h1 svg,.woods h1 { animation:float 4s steps(6) infinite; }
+  .sky p::after { animation:blink 1s steps(1) infinite; }
+  .woods::after { animation:fireflies 5s steps(12) infinite alternate; }
+  .sky nav button:hover,.trail button:hover,.theme-toggle:hover { rotate:30deg; transition:rotate .25s steps(4); }
+  .night .pinned h2::before,.book .chapter-number::before { animation:spinCoin 4s steps(4) infinite; }
+  .shelf a { animation:arrive .42s steps(7) backwards; }
+  .shelf a:nth-child(2) { animation-delay:.07s; }
+  .shelf a:nth-child(3) { animation-delay:.14s; }
+  .shelf a:nth-child(4) { animation-delay:.21s; }
+  .shelf a:nth-child(5) { animation-delay:.28s; }
+  .shelf a:nth-child(6) { animation-delay:.35s; }
+  .shelf a:is(:hover,:focus-visible) .cover div,.write-row:is(:hover,:focus-visible) .stage-glyph,
+  .entry:is(:hover,:focus-visible) .glyph,.genre:hover .genre-icon,.book .print:hover .print-mark {
+    animation:float .75s steps(4) infinite;
+  }
+  .journal .writing,.journal .note-page,.note .wrap,main.wrap,.wbw .hero,.book .book-intro { animation:arrive .35s steps(7); }
+  .site-header .nav a:hover,.filters button:hover,.w-stages button:hover { translate:0 -2px; }
+  @keyframes commute { from { transform:translateX(-100%); } to { transform:translateX(100vw); } }
+  @keyframes float { 50% { translate:0 -6px; } }
+  @keyframes idle { 50% { transform:scaleY(.93); } 80%,90% { transform:scaleY(1); } 85% { transform:scaleY(.87); } }
+  @keyframes love { from { translate:0 10px; } to { translate:0 -34px; opacity:0; } }
+  @keyframes blink { 50% { opacity:0; } }
+  @keyframes fireflies { 0%,100% { opacity:.35; } 50% { opacity:1; } to { translate:22px -24px; } }
+  @keyframes spinCoin { 0%,70%,100% { transform:scaleX(1); } 85% { transform:scaleX(.15); } }
+  @keyframes arrive { from { opacity:0; translate:0 14px; } }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+}

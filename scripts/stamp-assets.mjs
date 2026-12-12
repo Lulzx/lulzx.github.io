@@ -14,7 +14,7 @@ export function assetVersion(file) {
 }
 
 export function stampedPages() {
-  const pages = [];
+  const pages = ['index.html', '404.html', 'learn/index.html', 'landing/index.html', 'gallery/index.html', 'gallery-src/index.html'];
   for (const dir of ['learn']) {
     for (const name of readdirSync(new URL(dir + '/', root))) {
       if (name.endsWith('.html') && name !== 'index.html') pages.push(`${dir}/${name}`);

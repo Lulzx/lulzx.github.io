@@ -867,6 +867,7 @@ html.dark .cab-specimen svg, html.dark .cab-mini svg { filter:brightness(1.35); 
 @media(prefers-reduced-motion:reduce) { .night svg * { animation:none!important; } .shelf a { transition:none; } }
 </style>
 <link rel="stylesheet" href="/assets/journal.css?v=cc38066404">
+<link rel="stylesheet" href="/assets/pixel.css?v=8334d16ba7">
 </head>
 <body>
 <div id="app"><!-- AGENT_SSR_START -->
@@ -2834,7 +2835,7 @@ const ProjectsIndex = {
       ['zpdf', 'Zero-copy PDF text extraction library written in Zig. High-performance, memory-mapped parsing with SIMD acceleration.'],
       ['warpx-metal', 'WarpX electromagnetic PIC simulations on Apple Silicon GPU via AdaptiveCpp SYCL Metal backend']
     ].map(([name,text],i) => ({ ...byName[name], text, cover:cartridge(i) }));
-    return { picks, groups, colors:shades, logo:pixelName(), category:'', query:'' };
+    return { pets:0, picks, groups, colors:shades, logo:pixelName(), category:'', query:'' };
   },
   methods: {
     number(n) { return String(n).padStart(2, '0'); },
@@ -2854,6 +2855,8 @@ const ProjectsIndex = {
     <div class="starlight" aria-hidden="true">
       <i v-for="([x,y],i) in [[8,18],[21,11],[26,34],[39,17],[59,12],[71,23],[89,14],[94,31]]" :key="i" :style="{left:x+'%',top:y+'%',animationDelay:(-i*1.37)+'s'}"></i>
     </div>
+    <div class="rail" aria-hidden="true"></div>
+    <button class="cat" aria-label="Pet the cat" @click="pets++"><i v-if="pets" :key="pets" aria-hidden="true"></i></button>
     <nav aria-label="Main navigation">
       <a href="#projects">Projects</a><router-link to="/learn">Writing</router-link><a href="/gallery/">Gallery</a>
       <button @click="$root.toggleTheme()" :aria-label="$root.dark?'Switch to light':'Switch to dark'" v-html="$root.dark?ICO.sun:ICO.moon"></button>
