@@ -34,7 +34,7 @@ ${keep.join('\n')}
 const bar = (writing = false) => `<nav class="bar" aria-label="Main navigation"><a class="home" href="/" aria-label="lulzx, home">lulzx</a><a href="/#projects">Projects</a><a href="/learn"${writing ? ' aria-current="true"' : ''}>Writing</a><a href="/story/">Story</a><a href="/gallery/">Gallery</a><a class="ext" href="https://github.com/Lulzx" target="_blank" rel="noopener">GitHub</a><button data-theme-toggle aria-label="Switch theme">◑</button></nav>`;
 const foot = `<footer class="foot">
 <div class="band" aria-hidden="true"></div>
-<div class="wrap"><div><p>Exploring systems, tools, and ideas. Building things that make me, and maybe someone else, think.</p><p>© 2026 lulzx.com. Somewhere in South Asia.</p></div>
+<div class="wrap"><div><p>Exploring systems, tools, and ideas. Building things that make me, and maybe someone else, think.</p><p>© 2026 lulzx.com. Somewhere in India.</p></div>
 <nav aria-label="Footer"><a href="/">projects</a><a href="/learn">writing</a><a href="/contact">contact</a><a href="/privacy">privacy</a><a href="/developers">developers</a><a href="https://github.com/Lulzx">GitHub</a><a href="https://t.me/lulzx">Telegram</a><a href="https://github.com/Lulzx/lulzx.github.io/commits/master.atom">RSS</a></nav></div>
 </footer>
 </body>
