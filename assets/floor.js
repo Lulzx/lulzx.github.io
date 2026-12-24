@@ -188,7 +188,7 @@
     const around = list => {
       const c = centre(), xs = list.map(d => dots[d][0] + 1), ys = list.map(d => dots[d][1] + 1);
       const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.max(whole().z, 122, Math.min(300, c.w / (x1 - x0 + 1.5), c.h / (y1 - y0 + 1.5))) };
+      return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(300, c.w / (x1 - x0 + 1.16), c.h / (y1 - y0 + 1.16)) };
     };
 
     function measure() {
@@ -252,7 +252,7 @@
       world2d();
       // The line lies in a channel of bare floor, so it reads over anything.
       if (poured >= count) { paint.strokeStyle = css(colours.floor, over ? .92 : 1); paint.lineWidth = Math.max(6 / z, Math.min(.1, 24 / z)); paint.stroke(whole2d); }
-      const inside = Math.min(1, Math.max(0, (z - 85) / 40)) * over;
+      const inside = Math.min(1, Math.max(0, (z - 48) / 14)) * over;
       for (let d = 0; d < dots.length; d++) {
         if (!seen(d)) continue;
         const [x, y] = [dots[d][0] + 1, dots[d][1] + 1], cell = cells[d], b = bright[d], u = up(d);
@@ -328,7 +328,7 @@
       const c = centre(), z = cam.z, list = [];
       world.style.transform = `translate(${c.x - cam.x * z}px,${c.y - cam.y * z}px) scale(${z / UNIT})`;
       world.style.setProperty('--k', Math.min(3.3, UNIT / z).toFixed(3));
-      world.style.setProperty('--inside', Math.min(1, Math.max(0, (z - 98) / 40)).toFixed(3));
+      world.style.setProperty('--inside', Math.min(1, Math.max(0, (z - 50) / 14)).toFixed(3));
       const corner = Math.max(...dots.map(([x, y]) => Math.abs(x + 1 - (n + 1) / 2) + Math.abs(y + 1 - (n + 1) / 2))) + .9;
       if (home) signs?.forEach(({ el, region }) => {
         const m = (n + 1) / 2, dx = middle[region][0] - m, dy = middle[region][1] - m, l = Math.hypot(dx, dy), u = dx / l, v = dy / l;
@@ -336,7 +336,8 @@
         const reach = Math.min(n / 2 / Math.max(Math.abs(u), Math.abs(v)), corner / (Math.abs(u) + Math.abs(v)));
         el.style.transform = `translate(${(m + u * reach - cam.x) * z + c.x + u * 14}px,${(m + v * reach - cam.y) * z + c.y + v * 14}px) translate(${(u - 1) * 50}%,${(v - 1) * 50}%)`;
       });
-      if (z > 104 && (covered() > .4 || (open >= 0 && !cells[open].region))) for (let d = 0; d < dots.length; d++) {
+      world.classList.toggle('small', z < 100);
+      if (z > 52 && (covered() > .4 || (open >= 0 && !cells[open].region))) for (let d = 0; d < dots.length; d++) {
         const px = (dots[d][0] + 1 - cam.x) * z + c.x, py = (dots[d][1] + 1 - cam.y) * z + c.y;
         if (px > -z * .6 && py > -z * .6 && px < width + z * .6 && py < height + z * .6) list.push(d);
       }
@@ -390,8 +391,17 @@
     const next = () => { if (width && visible) frame ||= requestAnimationFrame(tick); };
     const wake = () => { dirty = true; next(); };
     function keep() {
-      cam.x = Math.max(.5, Math.min(n + .5, cam.x)); cam.y = Math.max(.5, Math.min(n + .5, cam.y));
-      cam.z = Math.max(whole().z, Math.min(900, cam.z));
+      const all = whole(), c = centre(), mid = (n + 1) / 2;
+      cam.z = Math.max(all.z, Math.min(900, cam.z));
+      const side = n / 2 + 20 / cam.z;
+      // The floor can be moved until its edge meets the edge of the view, no
+      // further. Somewhere the camera was sent is never taken back by a touch.
+      const aimed = target === null ? all : aim();
+      for (const [axis, room] of [['x', c.w], ['y', c.h]]) {
+        const far = Math.max(0, side - room / 2 / cam.z, Math.abs(aimed[axis] - mid));
+        cam[axis] = Math.max(mid - far, Math.min(mid + far, cam[axis]));
+      }
+      if (target === null) home = cam.z <= all.z * 1.02;
     }
     function fly(to, done) {
       coast = null;
@@ -448,7 +458,7 @@
     function zoomAt(px, py, z) {
       const [x, y] = toWorld(px, py); cam.z = z; keep();
       const [u, v] = toWorld(px, py); cam.x += x - u; cam.y += y - v; keep();
-      home = false; move = null; wake();
+      move = null; wake();
       if (cam.z < whole().z * 1.06 && floods.length) onpick(-1, true);
     }
     function moved(e) {

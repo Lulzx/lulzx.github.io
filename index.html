@@ -55,9 +55,9 @@
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.js"></script>
 <script src="/assets/line.js?v=887a3f47a8"></script>
-<script src="/assets/floor.js?v=941b04da4a"></script>
+<script src="/assets/floor.js?v=d7585de523"></script>
 <script src="/assets/nature.js?v=7e0162dee0"></script>
-<link rel="stylesheet" href="/assets/line.css?v=aaf006cb55">
+<link rel="stylesheet" href="/assets/line.css?v=80fc3c976c">
 </head>
 <body>
 <div id="app"><!-- AGENT_SSR_START -->
@@ -2198,7 +2198,7 @@ const ProjectsIndex = {
     key(e) {
       const typing = e.target.matches('input, textarea');
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'Escape') { if (this.query) this.query = ''; else if (this.place) this.leave(); if (typing) e.target.blur(); }
+      if (e.key === 'Escape') { if (this.query) this.query = ''; else if (this.place) this.leave(); else this.floor.whole(); if (typing) e.target.blur(); }
       else if (typing) return;
       else if (e.key === '/') { e.preventDefault(); this.$refs.find.focus(); }
       else if (e.key === 'ArrowRight' && this.place) { e.preventDefault(); this.walk(1); }
@@ -2217,7 +2217,7 @@ const ProjectsIndex = {
         signs: paths.map((p, i) => ({ el: this.$refs.signs[i], region: p.id })),
         inset: () => {
           const w = stage.clientWidth, h = stage.clientHeight, narrow = w <= 820;
-          if (this.place) return narrow ? { left:0, right:0, top:52, bottom:h * .46 } : { left:0, right:Math.min(460, w * .36), top:64, bottom:0 };
+          if (this.place) return narrow ? { left:0, right:0, top:70, bottom:h * .46 } : { left:0, right:Math.min(460, w * .36), top:82, bottom:0 };
           return narrow ? { left:8, right:8, top:h * .3, bottom:128 } : { left:w * (w < 1200 ? .41 : .35), right:Math.max(104, w * .08), top:112, bottom:50 };
         },
         onmove: ({ visible, label, home }) => { this.visible = visible; this.label = label; this.home = home; },
@@ -2249,7 +2249,7 @@ const ProjectsIndex = {
   },
   beforeUnmount() { this.floor.stop(); removeEventListener('keydown', this.key); },
   template: `
-<div class="land" ref="stage" :class="{ within: place, searching: found }">
+<div class="land" ref="stage" :class="{ within: place, roaming: !home && !place, searching: found }">
   <canvas class="solid" aria-hidden="true"></canvas><canvas class="flour" aria-hidden="true"></canvas>
   <div class="world" aria-hidden="true">
     <template v-if="ready"><div v-for="d in visible" :key="d" class="plot" :class="{ hidden: place && !region && things[on[d]]!==thing, open: thing && things[on[d]]===thing, away: place && things[on[d]]!==thing && things[on[d]]?.region!==region?.id }" :style="{ left:(plan.dots[d][0]+1)*480+'px', top:(plan.dots[d][1]+1)*480+'px' }">
@@ -2262,7 +2262,8 @@ const ProjectsIndex = {
   <div class="signs" :class="{ gone: !home }">
     <button v-for="p in paths" ref="signs" :key="p.id" :class="{ on: under===p }" :tabindex="home?0:-1" @click="go('#path-'+p.id)" @mouseenter="lit=things.flatMap((t,i)=>t.region===p.id?[i]:[]); light()" @mouseleave="lit=null; light()">{{p.label}}</button>
   </div>
-  <header class="hello" :inert="!!place">
+  <button v-if="!home && !place" class="walkit out" @click="floor.whole()">The whole floor</button>
+  <header class="hello" :inert="!!place || !home">
     <h1>lulzx</h1>
     <div class="say" aria-live="polite">
       <template v-if="found"><p class="role">{{found.length ? found.length + (found.length===1?' match':' matches') : 'Nothing by that name'}}</p><p class="lede" v-if="found.length">{{found.slice(0,4).map(i=>things[i].name).join(', ')}}{{found.length>4?' and more':''}}. Enter opens the first.</p><p class="lede" v-else>Try a language, a tool or a subject.</p></template>
@@ -2270,12 +2271,12 @@ const ProjectsIndex = {
       <template v-else><p class="role">Frontier systems researcher</p><p class="lede">I build small, focused tools and systems with a bias towards clarity, performance and control. Minimal by default. Auditable from source.</p></template>
     </div>
   </header>
-  <div class="ways" :inert="!!place">
+  <div class="ways" :inert="!!place || !home">
     <input ref="find" type="search" v-model="query" placeholder="Find something" aria-label="Find a note or project" @keydown.enter="first">
     <div><button class="walkit" @click="walk(1)">Walk the line</button><button class="textual" @click="again">Draw another</button></div>
     <p>{{today}}. One line around {{count.notes}} notes and {{count.projects}} projects.</p>
   </div>
-  <div v-if="label && looking && !(home && looking.region && !found)" class="tip" aria-hidden="true" :style="{ left:label.x+'px', top:(label.y-Math.min(label.z*.44,150))+'px' }">{{looking.name}}</div>
+  <div v-if="label && looking && !(home && looking.region && !found)" class="tip" aria-hidden="true" :style="{ left:'clamp(120px, '+label.x+'px, calc(100% - 120px))', top:Math.max(118,label.y-Math.min(label.z*.44,150))+'px' }">{{looking.name}}</div>
   <aside v-if="place" ref="panel" class="panel" :key="region?region.id+(thing?'!':''):'me'" aria-live="polite">
     <button class="back" @click="leave">{{thing && region ? region.label : 'The whole floor'}}</button>
     <template v-if="!thing">
