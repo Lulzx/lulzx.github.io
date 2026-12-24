@@ -6,7 +6,7 @@
     button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     button.textContent = dark ? '◐' : '◑';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = dark ? '#1d221e' : '#eeefea';
+    if (meta) meta.content = dark ? '#191b1d' : '#8c2718';
   };
   let dark = false;
   try { const saved = localStorage.getItem('theme'); dark = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches); } catch {}

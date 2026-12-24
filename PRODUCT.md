@@ -16,7 +16,7 @@ Personal site of lulzx, a software engineer who builds "quiet systems": small, f
 
 ## Positioning
 
-Minimal by default, auditable from source: the entire site is one hand-written HTML file with no build system. The design should be something a visitor remembers an hour later.
+Minimal by default, auditable from source: the site is hand-written HTML, one script and one stylesheet, with no build system. The design should be something a visitor remembers an hour later.
 
 ## Operating Context
 
@@ -24,20 +24,20 @@ Deployed at lulzx.com via GitHub Pages (branch master, CNAME), proxied by Cloudf
 
 ## Capabilities and Constraints
 
-- Must remain a no-build single `index.html` (CDN Vue 3 + Vue Router 4); after edits, `404.html` and `learn/index.html` must be kept identical.
+- Must remain a no-build `index.html` (CDN Vue 3 + Vue Router 4) plus the hand-written `assets/line.js` and `assets/line.css`; after edits, `404.html` and `learn/index.html` must be kept identical.
 - All content is preserved verbatim: every word, note, project description, page copy.
 - IA and routes preserved: home / words / projects / learn / about, notes at `/learn/<id>`, words at `/words/<id>`.
 - Both dark and light themes with a toggle.
 - Avoid em dashes in note/word copy.
-- Assets live in `assets/ink/` today; asset paths are absolute.
+- Asset paths are absolute.
 
 ## Brand Commitments
 
-Name "lulzx", domain lulzx.com. The current sumi-e ink-wash world (paper palette, Spectral serif, dandelion seal) is the incumbent being replaced, not a binding commitment.
+Name "lulzx", domain lulzx.com. The visual system is described in `DESIGN.md`: one closed line per note, generated from its text.
 
 ## Evidence on Hand
 
-Real content: `wordData` (34 entries) and `notesData` (~33 notes) embedded in `index.html`. Ink-wash webp assets in `assets/ink/` (belong to the outgoing world). No testimonials, metrics, or commercial claims exist; none may be invented.
+Real content: `wordData` (34 entries) and `notesData` (~33 notes) embedded in `index.html`. No testimonials, metrics, or commercial claims exist; none may be invented.
 
 ## Product Principles
 

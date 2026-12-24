@@ -1,58 +1,36 @@
-# DESIGN.md — Kaiju-Era Broadcast Bulletin
+# Design
 
-The visual world of lulzx.com: a kaiju-era Japanese emergency-broadcast graphic
-system applied to a personal site. Newsreel monochrome ground, civil-defense
-red reserved for alerts and primary emphasis, bilingual kanji/roman labels set
-with bureaucratic calm. The garden's stages read as broadcast alert levels.
-User-pinned direction (impeccable seed 9e7ac46e, challenger
-`pop-culture-shelf-kaiju-broadcast-alert`).
+Every note is drawn as one unbroken line. The rules come from kolam, the patterns drawn in rice flour on doorsteps in South India: lay out dots, loop a line around all of them, come back to the start.
 
-## Palette
+## The line (`assets/line.js`)
 
-Monochrome + one alarm color. No other hues on the surface.
+- `weave(text, count)` lays out `count` dots, guesses where the line turns, counts the resulting lines and stops at the first guess with exactly one. The text seeds the guesses, so a drawing works as a checksum: edit the note and it changes.
+- One dot for every 12 words. Counts are always 4k + 1 and grids are odd, because quarter-turn symmetry needs a dot at the centre.
+- Stage is how much the figure is filled: a seed is the bare line, a sprout is tinted, an evergreen is solid.
+- `powder()` draws the line as loose grains on a canvas (home, and the phrase box on `/learn`). `reader()` draws it as far as you have read, with a stop for each `h2`.
+- The home figure is seeded by today's date and holds a dot per note, a dot per project, and one more.
 
-Light "day bulletin" (paper stock):
-- ground `#EFEEEA`, panel `#F6F5F2`, black panel `#1B1B1D`
-- ink `#1B1B1D`, soft `#3B3B3D`, muted `#6F7072`, faint `#9A9A97`
-- line `#D2D1CD`, line-strong `#AEAEAa`
-- civil-defense red `#C9252B` (text-safe `#B01E24`)
+## Grounds and colour (`assets/line.css`)
 
-Dark "night broadcast":
-- ground `#131314`, panel `#1B1B1D`, black panel `#0C0C0D`
-- ink `#ECECEA`, soft `#C9C9C6`, muted `#909090`, faint `#616163`
-- line `#2A2A2C`, line-strong `#404043`
-- red `#E23636`
-
-Warning stripe: 45° repeating red/ground stripes (CSS repeating-linear-gradient),
-slow crawl animation. Full-color/amber is reserved; nothing else gets hue.
+- The floor (`--floor`) is for drawing on, the sheet (`--sheet`) is for reading from. Red oxide and cool white in light, granite in dark.
+- Rice white is the line on the floor, oxide is the line on the sheet. Turmeric marks where you are and nothing else on the site shell.
 
 ## Type
 
-- Display kanji: `Yuji Syuku` (brush). Chrome only — kanji labels pair with the
-  English content, never replace it.
-- Display roman: `Oswald` 500–600, condensed caps, tracked (+.08–.2em).
-- Body: `Zen Kaku Gothic New` 400/500/700 (shōwa-bureaucracy gothic).
-- Mono (timestamps, code, designators): system mono stack.
-- Bilingual label pattern: small brush/gothic kanji over tracked roman caps.
+- Anek Latin for titles and interface, Tiro Tamil for prose. Both self-hosted in `assets/fonts/` with their licences.
 
-## Grammar
+## Layout
 
-- Broadcast order rules composition: title card → map/figure → instruction.
-- Header is a black broadcast bar with a crawling warning-stripe top edge.
-- Section heads: centered or flush title with double "speed-line" rules.
-- Stages map to alert levels: seed = dashed outline chip (routine notice),
-  sprout = solid black chip, evergreen = solid red chip (the alert).
-- Cards are notice placards: square corners, hairline or 2px black borders,
-  corner registration ticks; striped border marks escalation/hover.
-- Imagery is newsreel: grayscale, grain, scanline frame, captioned as footage
-  (`assets/ink/fuji.webp` reused as archive footage in the hero monitor).
-- Motion: hard broadcast cuts (stepped opacity page transitions), the stripe
-  crawl, and one authored hero moment. No soft fades, no scattered hovers.
-- Reading progress: red transmission bar, fixed top.
-- Focus: 2px red outline. Selection: red on white / white on red.
+- `/learn` has one lattice. Every figure stands on it at the same scale, so a longer note is a bigger drawing. Hovering a note keeps its linked notes lit.
+- Notes put the figure on a fixed floor beside the text. On a phone it moves to the top and a small copy tracks progress.
+- Story and gallery keep their own page designs. `assets/pixel.css` gives them the shared bar and heading face.
 
-## Constraints carried from PRODUCT.md
+## After editing
 
-Single-file no-build Vue SPA; `404.html` and `learn/index.html` stay identical
-copies of `index.html`. All copy verbatim. Routes unchanged. Both themes via
-`html.dark` class toggle.
+```
+node scripts/generate-agent-assets.mjs   # raw homepage, markdown, SPA copies
+node scripts/page-shells.mjs             # shell around the standalone pages
+node scripts/garden-links.mjs            # links between notes, paths and story
+node scripts/stamp-assets.mjs            # content hashes on shared assets
+npm test
+```
