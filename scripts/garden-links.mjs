@@ -9,7 +9,7 @@ const {notes,paths,projects} = runInNewContext([
   block('const notesData =','function allNotes'),
   block('function allNotes','function pad2'),
   block('const PROJECT_LINES =','const PROJECT_GROUPS'),
-  block('const paths =','const Questions ='),
+  block('const paths =','// What grows in each'),
   '({notes:allNotes(),paths,projects:PROJECT_LINES})'
 ].join('\n'));
 for(const path of paths){

@@ -98,9 +98,10 @@
   const quarter = (x, y, m) => [m - y, x], back = (x, y, m) => [y, m - x];
   const SYMMETRIES = [[same, quarter, half, back], [same, half], [same]];
 
-  function weave(text, count) {
+  // `ground` keeps the dots where they are while the text changes the line.
+  function weave(text, count, ground) {
     const rand = random(hash(text));
-    const { n, dots } = layout(drawable(count), rand);
+    const { n, dots } = ground || layout(drawable(count), rand);
     const at = new Int16Array(n * n).fill(-1);
     dots.forEach(([x, y], i) => { at[y * n + x] = i; });
     const has = (x, y) => x >= 0 && y >= 0 && x < n && y < n && at[y * n + x] >= 0;
@@ -142,7 +143,8 @@
         if (loops.length === 1) break;
       }
     }
-    return { n, dots, tries, symmetry, turns: turns.size, crossings: joints.length - turns.size, lines: loops.length, curves: curves(n, loops[0], turned) };
+    return { n, dots, tries, symmetry, turns: turns.size, crossings: joints.length - turns.size, lines: loops.length, curves: curves(n, loops[0], turned),
+      arcs: loops[0].map(([cell, arc, forward]) => [at[cell], arc, forward]) };
   }
 
   // ---- the pen ----
@@ -422,5 +424,5 @@
     if (caption) caption.textContent = reckon(figure, count);
   });
 
-  root.Line = { weave, path, note, svg, words, plain, powder, reader, reckon };
+  root.Line = { hash, random, weave, path, note, svg, words, plain, powder, reader, reckon };
 })(globalThis);

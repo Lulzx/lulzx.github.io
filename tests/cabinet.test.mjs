@@ -50,6 +50,26 @@ test('every note is one closed line around all of its dots', async () => {
   assert.notEqual(Line.path(Line.note(texts[0][1])), Line.path(Line.note(texts[0][1] + ' edited')));
   for (let count = 1; count <= 130; count++) assert.equal(Line.weave('any text ' + count, count).lines, 1);
 });
+test('the home floor has one dot for every note and project, and the daily line goes round all of them', async () => {
+  await import('../assets/line.js'); await import('../assets/floor.js'); await import('../assets/nature.js');
+  const { Line, Floor, Nature } = globalThis;
+  const source = index.slice(index.indexOf('const notesData ='), index.indexOf('function pad2')) + index.slice(index.indexOf('const PROJECT_LINES ='), index.indexOf('const Contact ='));
+  const { things, regions, habitats } = vm.runInNewContext('const PRINCIPLES=[];' + source
+    + ';(()=>{const d=ProjectsIndex.data();return {things:ProjectsIndex.computed.things.call({items:d.items}),regions:paths.map(p=>p.id),habitats:Object.keys(HABITATS)}})()');
+  assert.equal(new Set(things.map(t => t.hash)).size, things.length);
+  assert.equal([...habitats].sort().join(), [...regions].sort().join());
+  for (const region of regions) assert.ok(Nature[region] && things.filter(t => t.region === region).length > 2, region);
+  const plan = Floor.ground(things.length), at = Floor.settle(plan, things, regions, [[1, 40], [2, 60]]);
+  assert.equal(new Set(at).size, things.length);
+  assert.ok(at.every(d => plan.dots[d]));
+  const [x, y] = plan.dots[at[0]];
+  assert.ok(x === (plan.n - 1) / 2 && y === x, 'the middle is in the middle');
+  for (let day = 1; day <= 60; day++) {
+    const figure = Line.weave(`day ${day}`, 0, plan);
+    assert.equal(figure.lines, 1);
+    assert.equal(Floor.route(figure).order.length, plan.dots.length);
+  }
+});
 test('static pages load the current version of every shared asset', () => {
   for (const page of stampedPages()) {
     const html = read(page);

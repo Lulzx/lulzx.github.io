@@ -54,8 +54,10 @@
 <link rel="preload" href="/assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.js"></script>
-<script src="/assets/line.js?v=a3f4fa1b15"></script>
-<link rel="stylesheet" href="/assets/line.css?v=bbe4dca185">
+<script src="/assets/line.js?v=887a3f47a8"></script>
+<script src="/assets/floor.js?v=941b04da4a"></script>
+<script src="/assets/nature.js?v=7e0162dee0"></script>
+<link rel="stylesheet" href="/assets/line.css?v=aaf006cb55">
 </head>
 <body>
 <div id="app"><!-- AGENT_SSR_START -->
@@ -1775,47 +1777,21 @@ const paths = [
   ['life','Off screen','How did a bot turn into a job?',
    'My first job came from a Telegram bot I built for fun. Someone could talk to it. That was enough to start a conversation. I still like putting a working thing at the other end of a link.',
    'telekit','side-projects telegram-bots seven-years india remote-from-india burnout no-meetings shipping-fast',3]
-].map(([id,label,question,body,projects,notes,chapter],i)=>({
+].map(([id,label,question,body,projects,notes,chapter],i)=>Object.freeze({
   id,label,question,body,chapter,projects:projects.split(' '),notes:notes.split(' '),i
 }));
 
-const Questions = {
-  data() { return { paths, notesData, open: 0 }; },
-  methods: {
-    figure: id => figure(id),
-    toggle(i) {
-      this.open = this.open === i ? -1 : i;
-      if (this.open >= 0) history.replaceState(history.state, '', '#path-' + paths[i].id);
-    }
-  },
-  mounted() {
-    this.follow = () => {
-      const i = paths.findIndex(p => location.hash === '#path-' + p.id);
-      if (i < 0) return;
-      this.open = i;
-      this.$nextTick(() => document.getElementById('path-' + paths[i].id).scrollIntoView());
-    };
-    this.follow();
-    addEventListener('hashchange', this.follow);
-  },
-  beforeUnmount() { removeEventListener('hashchange', this.follow); },
-  template: `
-<div class="questions" id="garden">
-  <section v-for="p in paths" :key="p.id" :id="'path-'+p.id" class="question" :class="{open:open===p.i}">
-    <h3><button :aria-expanded="open===p.i" :aria-controls="'answer-'+p.id" @click="toggle(p.i)"><span>{{p.question}}</span><small>{{p.notes.length}} {{p.notes.length===1?'note':'notes'}}</small></button></h3>
-    <div v-if="open===p.i" class="answer" :id="'answer-'+p.id">
-      <div>
-        <p>{{p.body}}</p>
-        <div class="sources">
-          <a v-for="name in p.projects" :href="'/#project-'+name">{{name}}</a>
-          <a v-if="p.chapter" :href="'/story/#era-'+pad2(p.chapter)">Story, chapter {{p.chapter}}</a>
-          <a v-if="p.id==='life'" href="/gallery/">My travel scrapbook</a>
-        </div>
-      </div>
-      <div class="kin"><router-link v-for="id in p.notes" :key="id" :to="'/learn/'+id"><span v-html="figure(id)"></span>{{notesData[id].title}}</router-link></div>
-    </div>
-  </section>
-</div>`
+// What grows in each question's part of the floor, and the rule it runs on.
+const HABITATS = {
+  tiny: ['The coat of a cone shell', 'Each row is worked out from the row above. A cell turns dark when exactly one of these is true: its left neighbour was dark, or it or its right neighbour was. That is the whole program.'],
+  metal: ['Starlings', 'Every bird does the same small job at once: match the few birds nearest to it, keep close, do not touch. Your pointer is a hawk.'],
+  agents: ['Slime mould', 'No cell remembers anything. Each one leaves a trail and turns towards the strongest trail ahead, so the memory is on the ground. The food is where the dots are.'],
+  compilers: ['Ferns', 'A frond is a stem of smaller fronds, and each of those is a stem of leaves. One function draws them all by calling itself.'],
+  models: ['Skin', 'Two substances spread and react. One feeds the other. Two numbers, set by hand, decide whether you get spots, stripes or nothing.'],
+  storage: ['A river', 'Water wears away the outside of each bend until two bends meet and it takes the shorter way. The bands are every course it has left behind.'],
+  synthesis: ['Lightning', 'The charge tries many ways down at once. Most of the branches go nowhere. The first to touch the ground carries the current. Move the pointer to choose where it lands.'],
+  simulation: ['Rain on a pond', 'Each point of the water is pulled towards the level of its four neighbours. Run it again and the same drops make the same rings. The dots are stones.'],
+  life: ['Fireflies', 'Each one keeps its own time and hurries a little when a neighbour flashes. Nobody leads. Leave them a while and most of them flash together.']
 };
 
 // Each link follows a specific idea into another project.
@@ -2133,75 +2109,7 @@ function scene(name, step) {
   return `<svg viewBox="0 0 360 190" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">${art}</svg>`;
 }
 
-const ScenePlayer = {
-  props:['items'],
-  data() { return { item:null, index:0, playing:false, scripts:sceneScripts, stories:projectStories }; },
-  computed:{
-    captions() { return this.scripts[this.item.name][1].split('|'); }
-  },
-  methods:{
-    scene,
-    show(item) {
-      this.select(0);
-      this.item=item;
-      this.$nextTick(()=>{
-        const dialog=this.$refs.player;
-        if(!dialog.open) dialog.showModal();
-        dialog.scrollTop=0;
-        this.$refs.close.focus({preventScroll:true});
-      });
-    },
-    select(index) {
-      clearInterval(this.timer);
-      this.playing=false;
-      this.index=Math.max(0,Math.min(2,index));
-    },
-    toggle() {
-      if(this.playing) return this.select(this.index);
-      if(this.index===2) this.index=0;
-      this.playing=true;
-      this.timer=setInterval(()=>{
-        if(this.index===1) this.select(2);
-        else this.index++;
-      },3200);
-    }
-  },
-  beforeUnmount() { clearInterval(this.timer); },
-  template:`
-    <dialog class="viewer" ref="player" aria-labelledby="scene-heading" @close="select(0)"
-        @keydown.left.prevent="select(index-1)" @keydown.right.prevent="select(index+1)"
-        @click.self="$refs.player.close()">
-      <div v-if="item">
-        <header><a :href="item.href" target="_blank" rel="noopener">{{item.name}} ↗</a>
-          <button ref="close" aria-label="Close walkthrough" @click="$refs.player.close()">×</button></header>
-        <h2 id="scene-heading">{{scripts[item.name][0]}}</h2>
-        <div class="still"><div :key="item.name+index" v-html="scene(item.name,index)"></div></div>
-        <div class="transport">
-          <button @click="toggle">{{playing?'Pause':index===2?'Replay':'Play'}}</button>
-          <button v-for="n in 3" :aria-label="'Step '+n" :aria-pressed="index===n-1" @click="select(n-1)">{{n}}</button>
-          <button aria-label="Previous step" :disabled="!index" @click="select(index-1)">←</button>
-          <button aria-label="Next step" :disabled="index===2" @click="select(index+1)">→</button>
-        </div>
-        <p class="narration" aria-live="polite">{{captions[index]}}</p>
-        <aside><div v-html="item.drawing" aria-hidden="true"></div><p>{{stories[item.name][1]}}</p></aside>
-        <footer><a :href="item.href" target="_blank" rel="noopener">Source ↗</a>
-          <button @click="show(items.find(p=>p.name===stories[item.name][0]))">Next, {{stories[item.name][0]}} →</button></footer>
-      </div>
-    </dialog>`
-};
-
 const ProjectsIndex = {
-  components:{ScenePlayer},
-  computed: {
-    featured() { return this.picks[this.pick]; },
-    principles() { return PRINCIPLES; },
-    count() { return { notes:Object.keys(notesData).length, projects:PROJECT_LINES.length }; },
-    results() {
-      const q=this.query.trim().toLowerCase();
-      return this.groups.filter(g=>!this.category || this.category===g.id)
-        .flatMap(g=>g.items).filter(p=>(p.name+' '+p.text+' '+(projectStories[p.name]?.[1] || '')).toLowerCase().includes(q));
-    }
-  },
   data() {
     const byName = Object.fromEntries(PROJECT_LINES.map(p => [p.name, p]));
     const seen = new Set();
@@ -2216,103 +2124,195 @@ const ProjectsIndex = {
     const picks = walkthroughs.map(tour => ({
       ...items.find(p=>p.name===tour.name), ...tour
     }));
-    return { paths, items, scripts:sceneScripts, pick:0, step:0, picks, groups, category:'', query:'', today:'', drawn:1 };
+    return { paths, items, scripts:sceneScripts, picks, groups, habitats:HABITATS, tours:Object.fromEntries(walkthroughs.map(t=>[t.name,t])),
+      today:'', drawn:1, whole:'', place:null, step:0, near:-1, query:'', visible:[], label:null, home:true, ready:false };
   },
-  methods: {
-    reset() { this.query=''; this.category=''; },
-    again() { this.drawn++; this.pour(true); },
-    // A new drawing each day, from the date itself.
-    pour(gather) {
-      const seed = this.today + (this.drawn > 1 ? ' ' + this.drawn : '');
-      this.flour.draw(Line.weave(seed, this.count.notes + this.count.projects + 1), gather);
+  computed: {
+    principles() { return PRINCIPLES; },
+    count() { return { notes:Object.keys(notesData).length, projects:PROJECT_LINES.length }; },
+    // Every note and project stands in one question's part of the floor. A note
+    // that belongs to several goes to the one with the most room.
+    things() {
+      const room = Object.fromEntries(paths.map(p => [p.id, this.items.filter(i => i.group === p.id).length]));
+      const notes = allNotes().map(n => ({ n, homes: paths.filter(p => p.notes.includes(n.id)).map(p => p.id) }))
+        .sort((a, b) => a.homes.length - b.homes.length)
+        .map(({ n, homes }) => {
+          const region = homes.sort((a, b) => room[a] - room[b])[0];
+          room[region]++;
+          return { kind:'note', id:n.id, hash:'#note-' + n.id, name:n.title, text:(n.content.match(/<p[^>]*>([\s\S]*?)<\/p>/)?.[1] || '').replace(/<[^>]+>/g, ''), region, note:n };
+        });
+      const projects = this.items.map(p => ({ kind:'project', id:p.name, hash:'#project-' + p.name, name:p.name, text:p.text, region:p.group, project:p }));
+      return [{ kind:'middle', id:'lulzx', hash:'#lulzx', name:'lulzx', text:'', region:null }, ...notes, ...projects].map(Object.freeze); // frozen, so Vue hands back the same object
+    },
+    region() { return this.place && paths.find(p => p.id === (this.place.region || this.place.id)); },
+    thing() { return this.place && 'kind' in this.place ? this.place : null; },
+    looking() { return this.near >= 0 ? this.things[this.near] : null; },
+    under() { return this.home && this.looking?.region ? paths.find(p => p.id === this.looking.region) : null; },
+    found() {
+      const q = this.query.trim().toLowerCase();
+      if (!q) return null;
+      return this.things.flatMap((t, i) => (t.name + ' ' + t.text + ' ' + (t.region || '') + ' ' + (projectStories[t.id]?.[1] || '')).toLowerCase().includes(q) ? [i] : []);
     }
   },
+  methods: {
+    scene,
+    figure: id => figure(id),
+    story: name => projectStories[name],
+    members(id) { return this.things.filter(t => t.region === id); },
+    go(hash) { if (this.$route.hash !== hash) this.$router.push({ path: this.$route.path, hash }); else this.arrive(); },
+    leave() { this.go(this.thing?.region ? '#path-' + this.thing.region : ''); },
+    // Everything on the floor has an address, so Back and links from other pages work.
+    arrive() {
+      const hash = decodeURIComponent(this.$route.hash), along = this.along || 0;
+      this.along = 0; this.step = 0;
+      const path = paths.find(p => hash === '#path-' + p.id), i = this.things.findIndex(t => t.hash === hash);
+      if (path) { this.place = path; this.floor.enter(path.id); }
+      else if (i >= 0) { this.place = this.things[i]; this.floor.open(this.at[i], along); }
+      else {
+        this.place = null; this.floor.whole();
+        if (hash === '#projects') { this.lit = this.things.flatMap((t, i) => t.kind === 'project' ? [i] : []); this.light(); return; }
+      }
+      this.lit = null; this.light();
+      this.$nextTick(() => { if (this.place) this.$refs.panel?.scrollTo(0, 0); });
+    },
+    walk(by) {
+      const order = this.floor.tour.order, own = this.region && new Set(this.members(this.region.id).map(t => this.at[this.things.indexOf(t)]));
+      const from = this.thing ? order.indexOf(this.at[this.things.indexOf(this.thing)]) : own ? order.findIndex(d => own.has(d)) - 1 : 0;
+      let k = from;
+      do k = (k + by + order.length) % order.length; while (this.on[order[k]] === undefined);
+      this.along = this.thing ? by : 0;
+      this.go(this.things[this.on[order[k]]].hash);
+    },
+    light() {
+      const list = this.found || this.lit || (this.under ? this.things.flatMap((t, i) => t.region === this.under.id ? [i] : []) : null);
+      this.floor.light(list && list.map(i => this.at[i]));
+    },
+    first() { if (this.found?.length) { const t = this.things[this.found[0]]; this.query = ''; this.$refs.find.blur(); this.go(t.hash); } },
+    pick(dot, out) {
+      if (out) return this.place && this.go('');
+      const t = dot >= 0 ? this.things[this.on[dot]] : null;
+      if (!t) return;
+      // From far away a tap goes to the neighbourhood, unless a search has lit this very thing.
+      this.go(t.region && !this.found && (this.home || (this.region && t.region !== this.region.id)) ? '#path-' + t.region : t.hash);
+    },
+    key(e) {
+      const typing = e.target.matches('input, textarea');
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Escape') { if (this.query) this.query = ''; else if (this.place) this.leave(); if (typing) e.target.blur(); }
+      else if (typing) return;
+      else if (e.key === '/') { e.preventDefault(); this.$refs.find.focus(); }
+      else if (e.key === 'ArrowRight' && this.place) { e.preventDefault(); this.walk(1); }
+      else if (e.key === 'ArrowLeft' && this.thing) { e.preventDefault(); this.walk(-1); }
+    },
+    again() { this.drawn++; this.lay(); },
+    // The dots never move. The line round them is new each day, from the date.
+    lay() {
+      this.floor?.stop();
+      const stage = this.$refs.stage, cells = [];
+      this.things.forEach((t, i) => { cells[this.at[i]] = t; });
+      const figure = Line.weave(this.today + (this.drawn > 1 ? ' ' + this.drawn : ''), 0, this.plan);
+      this.whole = Line.svg(figure, 'evergreen');
+      this.floor = Floor.mount(stage, {
+        figure, cells, regions: paths.map(p => p.id),
+        signs: paths.map((p, i) => ({ el: this.$refs.signs[i], region: p.id })),
+        inset: () => {
+          const w = stage.clientWidth, h = stage.clientHeight, narrow = w <= 820;
+          if (this.place) return narrow ? { left:0, right:0, top:52, bottom:h * .46 } : { left:0, right:Math.min(460, w * .36), top:64, bottom:0 };
+          return narrow ? { left:8, right:8, top:h * .3, bottom:128 } : { left:w * (w < 1200 ? .41 : .35), right:Math.max(104, w * .08), top:112, bottom:50 };
+        },
+        onmove: ({ visible, label, home }) => { this.visible = visible; this.label = label; this.home = home; },
+        onhover: dot => { this.near = dot >= 0 ? this.on[dot] : -1; this.light(); },
+        onpick: this.pick
+      });
+    }
+  },
+  created() { this.floor = null; this.lit = null; this.along = 0; },
   mounted() {
     this.today = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
-    this.flour = Line.powder(this.$refs.flour, { grains:150000, seconds:5 });
-    this.pour(false);
-    this.jump = () => {
-      if(!location.hash.startsWith('#project-')) return;
-      this.reset();
-      this.$nextTick(()=>{
-        const target=document.getElementById(location.hash.slice(1));
-        target?.focus({preventScroll:true});
-        target?.scrollIntoView();
-      });
-    };
-    this.jump();
-    window.addEventListener('hashchange',this.jump);
+    const index = Object.fromEntries(this.things.map((t, i) => [t.id, i])), links = [];
+    const link = (a, b) => { if (index[a] !== undefined && index[b] !== undefined && a !== b) links.push([index[a], index[b]]); };
+    for (const p of paths) for (const n of p.notes) for (const name of p.projects) link(n, name);
+    for (const n of allNotes()) for (const id of n.relatedNotes || []) link(n.id, id);
+    for (const [name, [next]] of Object.entries(projectStories)) link(name, next);
+    this.plan = Object.freeze(Floor.ground(this.things.length));
+    this.at = Floor.settle(this.plan, this.things, paths.map(p => p.id), links);
+    this.on = []; this.at.forEach((dot, i) => { this.on[dot] = i; });
+    this.lay();
+    this.ready = true;
+    this.arrive();
+    addEventListener('keydown', this.key);
   },
-  watch: { '$root.dark'() { this.$nextTick(()=>this.flour.recolour()); } },
-  beforeUnmount() { this.flour.stop(); window.removeEventListener('hashchange',this.jump); },
+  watch: {
+    '$route.hash'() { if (['/', '/landing'].includes(this.$route.path)) this.arrive(); },
+    '$root.dark'() { this.$nextTick(() => this.floor.recolour()); },
+    query() { this.light(); }
+  },
+  beforeUnmount() { this.floor.stop(); removeEventListener('keydown', this.key); },
   template: `
-<div>
-  <div class="floor threshold">
-    <SiteBar></SiteBar>
-    <header class="doorstep">
-      <div>
-        <h1>lulzx</h1>
-        <p class="role">Frontier systems researcher</p>
-        <p class="lede">I build small, focused tools and systems with a bias towards clarity, performance and control. Minimal by default. Auditable from source.</p>
-      </div>
-      <div class="today">
-        <canvas ref="flour" role="img" :aria-label="'A single closed line drawn around '+(count.notes+count.projects+1)+' dots'"></canvas>
-        <div class="note"><p>{{today}}. One line, around a dot for each of {{count.notes}} notes and {{count.projects}} projects, and one in the middle for you.</p><p><button class="textual" @click="again">Draw another</button></p></div>
-      </div>
-    </header>
+<div class="land" ref="stage" :class="{ within: place, searching: found }">
+  <canvas class="solid" aria-hidden="true"></canvas><canvas class="flour" aria-hidden="true"></canvas>
+  <div class="world" aria-hidden="true">
+    <template v-if="ready"><div v-for="d in visible" :key="d" class="plot" :class="{ hidden: place && !region && things[on[d]]!==thing, open: thing && things[on[d]]===thing, away: place && things[on[d]]!==thing && things[on[d]]?.region!==region?.id }" :style="{ left:(plan.dots[d][0]+1)*480+'px', top:(plan.dots[d][1]+1)*480+'px' }">
+      <template v-if="things[on[d]]?.kind==='note'"><div class="art kolam" v-html="figure(things[on[d]].id)"></div><b>{{things[on[d]].name}}</b></template>
+      <template v-else-if="things[on[d]]?.kind==='project'"><div class="art" :key="thing===things[on[d]]?step:1" v-html="scene(things[on[d]].id, thing===things[on[d]]?step:1)"></div><b>{{things[on[d]].name}}</b></template>
+      <div v-else-if="things[on[d]]" class="art kolam" v-html="whole"></div>
+    </div></template>
   </div>
-  <div class="sheet">
-    <section class="section">
-      <h2>Questions I keep</h2>
-      <Questions></Questions>
-    </section>
-    <section class="section pinned">
-      <div class="headline"><h2>Pinned</h2><a href="https://github.com/Lulzx" target="_blank" rel="noopener">GitHub</a></div>
-      <div class="shelf" role="group" aria-label="Choose a pinned project">
-        <button v-for="(p,i) in picks" :key="p.name" :aria-pressed="pick===i" @click="pick=i; step=0">{{ p.name }}</button>
+  <div class="over"><SiteBar></SiteBar></div>
+  <div class="signs" :class="{ gone: !home }">
+    <button v-for="p in paths" ref="signs" :key="p.id" :class="{ on: under===p }" :tabindex="home?0:-1" @click="go('#path-'+p.id)" @mouseenter="lit=things.flatMap((t,i)=>t.region===p.id?[i]:[]); light()" @mouseleave="lit=null; light()">{{p.label}}</button>
+  </div>
+  <header class="hello" :inert="!!place">
+    <h1>lulzx</h1>
+    <div class="say" aria-live="polite">
+      <template v-if="found"><p class="role">{{found.length ? found.length + (found.length===1?' match':' matches') : 'Nothing by that name'}}</p><p class="lede" v-if="found.length">{{found.slice(0,4).map(i=>things[i].name).join(', ')}}{{found.length>4?' and more':''}}. Enter opens the first.</p><p class="lede" v-else>Try a language, a tool or a subject.</p></template>
+      <template v-else-if="under"><p class="role">{{under.question}}</p><p class="lede">{{habitats[under.id][0]}}. {{members(under.id).length}} things live here.</p></template>
+      <template v-else><p class="role">Frontier systems researcher</p><p class="lede">I build small, focused tools and systems with a bias towards clarity, performance and control. Minimal by default. Auditable from source.</p></template>
+    </div>
+  </header>
+  <div class="ways" :inert="!!place">
+    <input ref="find" type="search" v-model="query" placeholder="Find something" aria-label="Find a note or project" @keydown.enter="first">
+    <div><button class="walkit" @click="walk(1)">Walk the line</button><button class="textual" @click="again">Draw another</button></div>
+    <p>{{today}}. One line around {{count.notes}} notes and {{count.projects}} projects.</p>
+  </div>
+  <div v-if="label && looking && !(home && looking.region && !found)" class="tip" aria-hidden="true" :style="{ left:label.x+'px', top:(label.y-Math.min(label.z*.44,150))+'px' }">{{looking.name}}</div>
+  <aside v-if="place" ref="panel" class="panel" :key="region?region.id+(thing?'!':''):'me'" aria-live="polite">
+    <button class="back" @click="leave">{{thing && region ? region.label : 'The whole floor'}}</button>
+    <template v-if="!thing">
+      <h2>{{region.question}}</h2>
+      <p>{{region.body}}</p>
+      <div class="sources">
+        <a v-if="region.chapter" :href="'/story/#era-'+pad2(region.chapter)">Story, chapter {{region.chapter}}</a>
+        <a v-if="region.id==='life'" href="/gallery/">My travel scrapbook</a>
       </div>
-      <div class="walk" aria-live="polite">
-        <div class="screen-art" aria-hidden="true"><div v-html="featured.drawing"></div><code>{{featured.steps[step][2]}}</code></div>
-        <div class="walk-copy">
-          <h3>{{ featured.question }}</h3>
-          <p>{{ featured.text }}</p>
-          <div class="steps" role="group" aria-label="How it works">
-            <button v-for="([label],i) in featured.steps" :key="label" :aria-pressed="step===i" @click="step=i">{{label}}</button>
-          </div>
-          <p class="explain">{{ featured.steps[step][1] }}</p>
-          <p><a :href="featured.href" target="_blank" rel="noopener">View {{ featured.name }} on GitHub</a></p>
-        </div>
+      <div class="seeing"><h3>{{habitats[region.id][0]}}</h3><p>{{habitats[region.id][1]}}</p></div>
+      <nav class="here" :aria-label="'In '+region.label"><a v-for="t in members(region.id)" :key="t.id" :href="'/'+t.hash" @click.prevent="go(t.hash)" @mouseenter="floor.point(at[things.indexOf(t)])" @mouseleave="floor.point(-1)" @focus="floor.point(at[things.indexOf(t)])" @blur="floor.point(-1)">{{t.name}}</a></nav>
+    </template>
+    <template v-else-if="thing.kind==='note'">
+      <h2>{{thing.name}}</h2>
+      <p v-html="thing.text"></p>
+      <p class="fine">Planted {{fmtDate(thing.note.planted)}}. {{readingTime(thing.note.content)}} min read.</p>
+      <p><router-link class="act" :to="'/learn/'+thing.id">Read the note</router-link></p>
+    </template>
+    <template v-else-if="thing.kind==='project'">
+      <h2>{{thing.name}}</h2>
+      <p>{{thing.text}}</p>
+      <div class="seeing">
+        <h3>{{scripts[thing.id][0]}}</h3>
+        <p class="caption">{{scripts[thing.id][1].split('|')[step]}}</p>
+        <div class="steps" role="group" aria-label="Steps"><button v-for="n in 3" :key="n" :aria-pressed="step===n-1" :aria-label="'Step '+n" @click="step=n-1">{{n}}</button></div>
       </div>
-    </section>
-    <section id="projects" class="section">
-      <div class="headline"><h2>Projects<span class="count" aria-live="polite">{{ results.length }}</span></h2>
-        <input type="search" v-model="query" placeholder="Search projects" aria-label="Search projects">
-      </div>
-      <div class="filters" role="group" aria-label="Project categories">
-        <button :aria-pressed="!category" @click="category=''">all</button>
-        <button v-for="g in groups" :key="g.id" :aria-pressed="category===g.id" @click="category=g.id">{{ g.id }}</button>
-      </div>
-      <div v-if="!results.length" class="empty">No matching projects. <button class="textual" @click="reset">Clear filters</button></div>
-      <ScenePlayer ref="viewer" :items="items"></ScenePlayer>
-      <section v-for="g in groups" :key="g.id" v-show="results.some(p=>p.group===g.id)" :id="'group-'+g.id" class="collection">
-        <div class="genre"><h3>{{ g.id }}</h3><p>{{ g.blurb }}</p><a v-for="path in paths.filter(t=>t.id===g.id)" :href="'/#path-'+path.id">{{path.question}}</a></div>
-        <div class="exhibits">
-          <div v-for="p in results.filter(p=>p.group===g.id)" :key="p.name" :id="'project-'+p.name" class="entry" tabindex="-1" :class="{linked:$route.hash==='#project-'+p.name}">
-            <button class="preview" aria-haspopup="dialog" :aria-label="'Visual guide to '+p.name+': '+scripts[p.name][0]" @click="$refs.viewer.show(p)">
-              <span v-html="p.preview"></span>
-              <span class="guide">{{scripts[p.name][0]}} <span aria-hidden="true">3 steps</span></span>
-            </button>
-            <a :href="p.href" target="_blank" rel="noopener">{{p.name}}</a>
-            <p>{{p.text}}</p>
-          </div>
-        </div>
-      </section>
-    </section>
-    <section class="section">
+      <details v-if="tours[thing.id]"><summary>{{tours[thing.id].question}}</summary><div v-for="[name,text,code] in tours[thing.id].steps" :key="name"><h3>{{name}}</h3><p>{{text}}</p><code>{{code}}</code></div></details>
+      <p><a class="act" :href="thing.project.href" target="_blank" rel="noopener">Source on GitHub</a></p>
+      <p v-if="story(thing.id)" class="aside">{{story(thing.id)[1]}} <a :href="'/#project-'+story(thing.id)[0]" @click.prevent="go('#project-'+story(thing.id)[0])">Go to {{story(thing.id)[0]}}</a></p>
+    </template>
+    <template v-else>
       <h2>What guides the work</h2>
-      <div class="principles"><div v-for="p in principles" :key="p.title"><h3>{{p.title}}</h3><p v-html="p.body"></p></div></div>
-    </section>
-  </div>
+      <dl><template v-for="p in principles" :key="p.title"><dt>{{p.title}}</dt><dd>{{p.body.replace(/<br>/g,' ')}}</dd></template></dl>
+      <p><router-link class="act" to="/contact">Write to me</router-link></p>
+    </template>
+    <div class="line" role="group" aria-label="Along the line"><button @click="walk(-1)" v-if="thing">Back along the line</button><button @click="walk(1)">{{thing?'On along the line':'Walk the line from here'}}</button></div>
+  </aside>
 </div>`
 };
 
@@ -2472,7 +2472,6 @@ router.afterEach((to) => {
 
 const app = createApp(App);
 app.component('SiteBar', SiteBar);
-app.component('Questions', Questions);
 Object.assign(app.config.globalProperties, { ICO, fmtDate, readingTime, pad2, figures });
 app.use(router);
 
