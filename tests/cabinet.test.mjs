@@ -61,6 +61,12 @@ test('the home floor has one dot for every note and project, and the daily line 
   for (const region of regions) assert.ok(Nature[region] && things.filter(t => t.region === region).length > 2, region);
   const plan = Floor.ground(things.length), at = Floor.settle(plan, things, regions, [[1, 40], [2, 60]]);
   assert.equal(new Set(at).size, things.length);
+  // Every region is one piece, so one line can go round it.
+  const { crossed } = Line.weave('regions', 0, plan);
+  for (const region of regions) {
+    const own = new Set(things.flatMap((t, i) => t.region === region ? [at[i]] : [])), { owner } = Line.tie(plan, Line.gather(plan, crossed, own));
+    assert.equal(new Set([...own].map(d => owner[d * 4])).size, 1, region);
+  }
   assert.ok(at.every(d => plan.dots[d]));
   const [x, y] = plan.dots[at[0]];
   assert.ok(x === (plan.n - 1) / 2 && y === x, 'the middle is in the middle');
@@ -69,6 +75,121 @@ test('the home floor has one dot for every note and project, and the daily line 
     assert.equal(figure.lines, 1);
     assert.equal(Floor.route(figure).order.length, plan.dots.length);
   }
+});
+test('every switch changes the number of lines by exactly one', async () => {
+  await import('../assets/line.js'); await import('../assets/floor.js');
+  const { Line, Floor } = globalThis, plan = Floor.ground(109), { list } = Line.joints(plan);
+  for (let day = 1; day <= 10; day++) {
+    const { crossed } = Line.weave(`day ${day}`, 0, plan);
+    assert.equal(Line.tie(plan, crossed).loops.length, 1);
+    list.forEach((_, j) => {
+      const next = Uint8Array.from(crossed); next[j] ^= 1;
+      assert.equal(Line.tie(plan, next).loops.length, 2);
+    });
+    // And from a floor already in pieces it is still one more or one fewer.
+    const loose = Uint8Array.from(crossed, (v, j) => (j * day) % 7 ? v : 1 - v), before = Line.tie(plan, loose).loops.length;
+    list.forEach((_, j) => {
+      const next = Uint8Array.from(loose); next[j] ^= 1;
+      assert.equal(Math.abs(Line.tie(plan, next).loops.length - before), 1);
+    });
+  }
+});
+test('any set of dots can be tied off with one line round each connected piece', async () => {
+  await import('../assets/line.js'); await import('../assets/floor.js');
+  const { Line, Floor } = globalThis, plan = Floor.ground(109), { list } = Line.joints(plan), rand = Line.random(5);
+  for (let k = 0; k < 400; k++) {
+    const wanted = new Set(plan.dots.flatMap((_, d) => rand() < k % 9 / 9 ? [d] : []));
+    const start = Uint8Array.from(list, () => rand() < .6 ? 1 : 0), figure = Line.tie(plan, Line.gather(plan, start, wanted));
+    const piece = plan.dots.map((_, d) => d), root = d => { while (piece[d] !== d) d = piece[d]; return d; };
+    for (const { a, b } of list) if (wanted.has(a) === wanted.has(b)) piece[root(a)] = root(b);
+    assert.equal(figure.loops.length, plan.dots.filter((_, d) => root(d) === d).length);
+    plan.dots.forEach((_, d) => { for (let i = 1; i < 4; i++) assert.equal(figure.owner[d * 4 + i], figure.owner[d * 4]); });
+  }
+});
+test('a figure survives the trip through an address, and a wrong one is refused', async () => {
+  await import('../assets/line.js'); await import('../assets/floor.js');
+  const { Line, Floor } = globalThis, plan = Floor.ground(109), { crossed } = Line.weave('link', 0, plan), text = Line.encode(plan, crossed);
+  assert.match(text, /^109\.[\w-]+$/);
+  assert.deepEqual(Line.decode(plan, text), crossed);
+  for (const bad of ['', '109', '12.zz', text + 'A', text.slice(0, -1), text.replace('109', '113'), text.slice(0, -1) + '%']) assert.equal(Line.decode(plan, bad), null, bad);
+});
+test('each region has a working model, and the models are right', async () => {
+  await import('../assets/line.js'); await import('../assets/models.js');
+  const { core, about } = globalThis.Models;
+  const source = index.slice(index.indexOf('const PROJECT_LINES ='), index.indexOf('const Contact ='));
+  const { homes, regions } = vm.runInNewContext(source + ';({homes:Object.fromEntries(ProjectsIndex.data().items.map(i => [i.name, i.group])),regions:paths.map(p => p.id)})');
+  assert.deepEqual(Object.keys(about).map(name => homes[name]).sort(), [...regions].sort());
+
+  // supsearch: every winner passes, and the count of kept programs has no two alike.
+  for (const pairs of [[[1, 2], [2, 5], [3, 10]], [[2, 4], [3, 6]], [[2, 6], [3, 24], [4, 60]], [[1, 1], [2, 0], [3, 1]]]) {
+    const { found, passes, kept } = core.search(pairs);
+    assert.ok(passes && pairs.every(([x, y]) => core.value(found, x) === y), core.show(found));
+    assert.equal(new Set(kept.map(t => pairs.map(([x]) => core.value(t, x)).join())).size, kept.length);
+    // What is printed means what was found.
+    const read = core.show(found).replace(/×/g, '*').replace(/−/g, '-');
+    for (const x of [-3, 0, 7]) assert.equal(new Function('x', 'return ' + read)(x), core.value(found, x), read);
+  }
+  assert.equal(core.search([[1, 3], [2, 1], [3, 2]], 5000).found, null);
+
+  // tinypdf: every offset in the table lands on its object.
+  for (const text of ['Hi', 'a (b) \\ c', 'naïve 漢 🙂']) {
+    const { file, offsets, start, bytes } = core.pdf({ text, x: 1, y: 2, size: 12 });
+    offsets.forEach((at, i) => assert.ok(file.startsWith(`${i + 1} 0 obj`, at)));
+    assert.ok(file.startsWith('xref', start) && file.endsWith(`startxref\n${start}\n%%EOF\n`));
+    assert.equal(+file.match(/Length (\d+)/)[1], file.match(/stream\n([\s\S]*?)\nendstream/)[1].length);
+    assert.equal(bytes.length, file.length);
+  }
+
+  // VF64: a sum and its error add up exactly, and the pair keeps what one number drops.
+  const rand = globalThis.Line.random(2);
+  for (let i = 0; i < 2000; i++) {
+    const a = Math.fround((rand() - .5) * 2 ** (rand() * 20)), b = Math.fround((rand() - .5) * 2 ** (rand() * 20)), [s, e] = core.twoSum(a, b);
+    assert.equal(s + e, a + b);
+  }
+  const sum = core.accumulate('100000', '0.001', 100000);
+  assert.equal(sum.exact, '100100.000');
+  assert.ok(sum.one === 100000 && Math.abs(sum.both - 100100) < 1e-4);
+
+  // memo: latest fact wins, closed tasks leave, nothing is lost, and the page stops growing.
+  const log = [['! a: 1', 5], ['* one', 5], ['* two', 5], ['x #1 done', 5], ['! a: 2', 5]].map(([text, weight]) => ({ text, weight }));
+  const small = core.projection(log);
+  assert.equal(small.facts.get('a').text, '2'); assert.deepEqual([...small.open.values()], ['two']);
+  const long = n => core.projection([...log, ...Array.from({ length: n }, (_, i) => ({ text: 'line ' + i, weight: i % 7 }))]);
+  assert.equal(long(100).page.length, long(5000).page.length);
+  for (const n of [0, 3, 50, 5000]) { const { ranges, recent } = long(n); assert.equal(ranges.reduce((k, r) => k + r.heads.length + r.more, recent.length), n + 1); }
+
+  // sectorc: the bytes, run on their own, agree with C.
+  for (const c of ['(2 + 5) * 6', '7', '-3 + 10', '100 / 7 - 2 * 3', '1 - 2 - 3', '2 * (3 + (4 - 1)) * 5', '-(8 / 3)', '65535 * 3']) {
+    const want = new Function('return ' + c.replace(/(\d+|\([^()]*\)) \/ (\d+)/g, 'Math.trunc($1 / $2)'))() | 0;
+    assert.equal(core.run(core.compile(c).map(w => w.word)).w0, want, c);
+  }
+  assert.equal(core.run(core.compile('int main() { return 6 * 7; }').map(w => w.word)).code, 42);
+  for (const bad of ['', '2 +', '(1', '1)', 'x', '70000', '2 3']) assert.throws(() => core.compile(bad), bad);
+
+  // nn.zig: the gradients match a nudge of each weight, and it learns its sentence.
+  const net = core.net('ship small. '), { g } = net.grads();
+  for (const k of Object.keys(net.p)) for (let i = 0; i < net.p[k].length; i += Math.ceil(net.p[k].length / 6)) {
+    const was = net.p[k][i];
+    net.p[k][i] = was + 1e-5; const up = net.loss(); net.p[k][i] = was - 1e-5; const down = net.loss(); net.p[k][i] = was;
+    assert.ok(Math.abs((up - down) / 2e-5 - g[k][i]) < 1e-6, `${k}[${i}]`);
+  }
+  for (let i = 0; i < 600; i++) net.step();
+  assert.equal(net.recite(), 'ship small. ');
+
+  // walsync: whatever was copied comes back in order, and only the uncopied tail is lost.
+  for (let round = 0; round < 200; round++) {
+    let state = core.wal(), n = 0, safe = 0;
+    for (let i = 0; i < 40; i++) { const r = rand(); if (r < .6) core.write(state, ++n); else if (r < .85) { core.copy(state); safe = n; } else { core.snapshot(state); safe = n; } }
+    state = core.restore(state.bucket);
+    assert.deepEqual([...state.db, ...state.log], Array.from({ length: safe }, (_, i) => i + 1));
+  }
+
+  // skein: sharing keeps the swarm better placed than going it alone.
+  const fly = share => { let total = 0; for (const seed of [1, 11, 23]) { const s = core.swarm(seed); s.share = share; for (let i = 0; i < 1800; i++) core.fly(s); total += core.lost(s); } return total / 3; };
+  assert.ok(fly(true) * 3 < fly(false));
+
+  // telekit: what a visitor types stays text.
+  assert.ok(!core.titleBar('<img src=x>', '').includes('<img'));
 });
 test('static pages load the current version of every shared asset', () => {
   for (const page of stampedPages()) {

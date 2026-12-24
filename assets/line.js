@@ -143,8 +143,76 @@
         if (loops.length === 1) break;
       }
     }
-    return { n, dots, tries, symmetry, turns: turns.size, crossings: joints.length - turns.size, lines: loops.length, curves: curves(n, loops[0], turned),
+    return { n, dots, tries, symmetry, turns: turns.size, crossings: joints.length - turns.size, lines: loops.length,
+      crossed: Uint8Array.from(joints, ([x, y]) => turns.has(key(x, y)) ? 0 : 1), curves: curves(n, loops[0], turned),
       arcs: loops[0].map(([cell, arc, forward]) => [at[cell], arc, forward]) };
+  }
+
+  // ---- switches ----
+  // Every place where two dots meet is a switch: crossed, or turned back. These
+  // take the switches as given and say what the line does about it.
+  const tables = new WeakMap();
+  function joints(ground) {
+    if (tables.has(ground.dots)) return tables.get(ground.dots);
+    const { n, dots } = ground, at = new Int16Array(n * n).fill(-1), list = [], side = new Int16Array(dots.length * 4).fill(-1);
+    dots.forEach(([x, y], i) => { at[y * n + x] = i; });
+    // The same order as weave() uses: each dot in turn, its east side, then its south.
+    dots.forEach(([x, y], a) => { for (const s of [1, 2]) {
+      const u = x + DX[s], v = y + DY[s], b = u >= 0 && v >= 0 && u < n && v < n ? at[v * n + u] : -1;
+      if (b < 0) continue;
+      side[a * 4 + s] = side[b * 4 + (s + 2 & 3)] = list.length;
+      list.push({ a, b, side: s, x: x + 1 + DX[s] / 2, y: y + 1 + DY[s] / 2 });
+    } });
+    const table = { at, list, side };
+    tables.set(dots, table);
+    return table;
+  }
+  // Follow the line through the switches. `owner` says which loop has each arc.
+  function tie(ground, crossed) {
+    const { n, dots } = ground, { at, side } = joints(ground);
+    const turned = (cell, s) => { const j = side[at[cell] * 4 + s]; return j < 0 || !crossed[j]; };
+    trace.quick = false;
+    const owner = new Int16Array(dots.length * 4);
+    const loops = trace(n, at, turned).map((loop, i) => {
+      const arcs = loop.map(([cell, arc, forward]) => { owner[at[cell] * 4 + arc] = i; return [at[cell], arc, forward]; });
+      return { n, dots, arcs, curves: curves(n, loop, turned) };
+    });
+    return { n, dots, crossed, owner, loops };
+  }
+  // The four arcs that meet at a switch: two of one dot, two of the other.
+  const meeting = ({ a, b, side: s }) => [a * 4 + s, a * 4 + (s + 3 & 3), b * 4 + (s + 2 & 3), b * 4 + (s + 1 & 3)];
+  // Separate a set of dots from the rest, and leave one line round every
+  // connected piece on either side. Where two different loops meet, throwing the
+  // switch always joins them, so one pass over the switches is enough.
+  function gather(ground, crossed, wanted) {
+    const { list } = joints(ground), next = Uint8Array.from(crossed);
+    list.forEach((q, j) => { if (wanted.has(q.a) !== wanted.has(q.b)) next[j] = 0; });
+    const { owner, loops } = tie(ground, next), parent = loops.map((_, i) => i);
+    const root = i => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
+    list.forEach((q, j) => {
+      if (wanted.has(q.a) !== wanted.has(q.b)) return;
+      const [first, ...others] = [...new Set(meeting(q).map(arc => root(owner[arc])))];
+      if (!others.length) return;
+      next[j] ^= 1;
+      parent[others[0]] = first;
+    });
+    return next;
+  }
+  // Switches as text, for an address: how many dots, then six switches a letter.
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  function encode(ground, crossed) {
+    let text = ground.dots.length + '.';
+    for (let i = 0; i < crossed.length; i += 6) {
+      let v = 0;
+      for (let k = 0; k < 6; k++) v |= (crossed[i + k] || 0) << k;
+      text += LETTERS[v];
+    }
+    return text;
+  }
+  function decode(ground, text) {
+    const need = joints(ground).list.length, [count, body = ''] = String(text).split('.');
+    if (+count !== ground.dots.length || body.length !== Math.ceil(need / 6) || !/^[\w-]+$/.test(body)) return null;
+    return Uint8Array.from({ length: need }, (_, i) => LETTERS.indexOf(body[i / 6 | 0]) >> i % 6 & 1);
   }
 
   // ---- the pen ----
@@ -424,5 +492,5 @@
     if (caption) caption.textContent = reckon(figure, count);
   });
 
-  root.Line = { hash, random, weave, path, note, svg, words, plain, powder, reader, reckon };
+  root.Line = { hash, random, weave, joints, tie, gather, meeting, encode, decode, path, note, svg, words, plain, powder, reader, reckon };
 })(globalThis);

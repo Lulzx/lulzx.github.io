@@ -54,10 +54,11 @@
 <link rel="preload" href="/assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.js"></script>
-<script src="/assets/line.js?v=887a3f47a8"></script>
-<script src="/assets/floor.js?v=1b1a02ae3e"></script>
+<script src="/assets/line.js?v=fc0da4eecb"></script>
+<script src="/assets/floor.js?v=6ba37e25cc"></script>
 <script src="/assets/nature.js?v=7e0162dee0"></script>
-<link rel="stylesheet" href="/assets/line.css?v=80fc3c976c">
+<script src="/assets/models.js?v=94317615c5"></script>
+<link rel="stylesheet" href="/assets/line.css?v=ba8d8adc65">
 </head>
 <body>
 <div id="app"><!-- AGENT_SSR_START -->
@@ -1326,6 +1327,8 @@ function allNotes() {
         .map(([id, n]) => ({ id, ...n }))
         .sort((a, b) => (b.tended || b.planted || '').localeCompare(a.tended || a.planted || ''));
 }
+const NUMBERS = 'No One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve'.split(' ');
+function inWords(n) { return NUMBERS[n] || String(n); }
 function pad2(n) { return String(n).padStart(2, '0'); }
 // ---- icons ----
 const ICO = {
@@ -2109,13 +2112,28 @@ function scene(name, step) {
   return `<svg viewBox="0 0 360 190" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">${art}</svg>`;
 }
 
+// The two halves of a working model: its picture on the floor, its controls in the panel.
+const ModelView = {
+  props: ['name'],
+  mounted() { const s = Models.session(this.name); this.$el.append(s.view); s.start(); },
+  template: '<div class="live"></div>'
+};
+const ModelDesk = {
+  props: ['name'],
+  mounted() { const s = Models.session(this.name); this.$el.append(s.desk); s.start(); },
+  beforeUnmount() { Models.close(this.name); },
+  template: '<div aria-live="off"></div>'
+};
+
 const ProjectsIndex = {
+  components: { ModelView, ModelDesk },
   data() {
     const byName = Object.fromEntries(PROJECT_LINES.map(p => [p.name, p]));
     const seen = new Set();
         const groups = PROJECT_GROUPS.map((g, gi) => {
       const items = g.names.filter(n => byName[n] && !seen.has(n) && seen.add(n))
-        .map(n => ({ ...byName[n], group:g.id, preview:scene(n,1), drawing:specimen(n, gi) }));
+        .map(n => ({ ...byName[n], group:n === 'telekit' ? 'life' : g.id, // the bots are where the off-screen story starts
+           preview:scene(n,1), drawing:specimen(n, gi) }));
       return { ...g, items };
     });
     const rest = PROJECT_LINES.filter(p => !seen.has(p.name));
@@ -2124,8 +2142,9 @@ const ProjectsIndex = {
     const picks = walkthroughs.map(tour => ({
       ...items.find(p=>p.name===tour.name), ...tour
     }));
-    return { paths, items, scripts:sceneScripts, picks, groups, habitats:HABITATS, tours:Object.fromEntries(walkthroughs.map(t=>[t.name,t])),
-      today:'', drawn:1, whole:'', place:null, step:0, near:-1, query:'', visible:[], label:null, home:true, ready:false };
+    return { paths, items, scripts:sceneScripts, models:globalThis.Models?.about || {}, picks, groups, habitats:HABITATS, tours:Object.fromEntries(walkthroughs.map(t=>[t.name,t])),
+      today:'', drawn:1, whole:'', place:null, step:0, near:-1, query:'', visible:[], label:null, home:true, ready:false,
+      preview:'', changed:false, code:'', tally:{ lines:1 }, tied:0, copied:false, spoken:'', stale:false };
   },
   computed: {
     principles() { return PRINCIPLES; },
@@ -2147,7 +2166,21 @@ const ProjectsIndex = {
     region() { return this.place && paths.find(p => p.id === (this.place.region || this.place.id)); },
     thing() { return this.place && 'kind' in this.place ? this.place : null; },
     looking() { return this.near >= 0 ? this.things[this.near] : null; },
-    under() { return this.home && this.looking?.region ? paths.find(p => p.id === this.looking.region) : null; },
+    under() { return this.home ? paths.find(p => p.id === (this.preview || this.looking?.region)) : null; },
+    // What the line is doing, said once and briefly.
+    counted() {
+      const { lines, own } = this.tally;
+      if (lines === 1) return this.changed ? 'Still one line' : 'One line';
+      return inWords(lines) + ' lines';
+    },
+    detail() {
+      const { lines, own } = this.tally;
+      if (this.stale) return 'That link was drawn on an older floor, so this is today’s line.';
+      if (lines === 1) return this.changed ? 'It goes round everything, by another way.' : `Around ${this.count.notes} notes and ${this.count.projects} projects. Drag across it to cut it.`;
+      if (!own.length) return 'The smallest shares every dot it touches.';
+      const names = own.length > 3 ? own.slice(0, 2).join(', ') + ` and ${own.length - 2} more` : own.join(', ').replace(/, ([^,]*)$/, ' and $1');
+      return `The smallest has ${names} to itself.`;
+    },
     found() {
       const q = this.query.trim().toLowerCase();
       if (!q) return null;
@@ -2156,37 +2189,103 @@ const ProjectsIndex = {
   },
   methods: {
     scene,
+    inWords: n => inWords(n),
     figure: id => figure(id),
     story: name => projectStories[name],
     members(id) { return this.things.filter(t => t.region === id); },
-    go(hash) { if (this.$route.hash !== hash) this.$router.push({ path: this.$route.path, hash }); else this.arrive(); },
+    where(hash) { return { path: this.$route.path, hash, query: this.code ? { line: this.code } : {} }; },
+    go(hash) { if (this.$route.hash !== hash) this.$router.push(this.where(hash)); else this.arrive(); },
+    // ---- the switches ----
+    // `base` is the visitor's own figure. A question or a search ties a different
+    // one for as long as it is asked, and then the floor goes back to `base`.
+    retie(near) {
+      const wanted = this.region ? (this.stroll ? null : this.members(this.region.id)) : this.found?.length ? this.found.map(i => this.things[i]) : this.preview ? this.members(this.preview) : null;
+      const dots = wanted && new Set(wanted.map(t => this.at[this.things.indexOf(t)]));
+      const crossed = dots ? Line.gather(this.plan, this.base, dots) : this.base, key = crossed.join('');
+      const figure = Line.tie(this.plan, crossed);
+      if (dots) this.tied = new Set([...dots].map(d => figure.owner[d * 4])).size;
+      else this.tell(figure);
+      if (key === this.shown) return;
+      this.shown = key;
+      const q = this.joints[near];
+      this.floor.retie(figure, { cut: !dots, near: q ? [q.x, q.y] : null });
+    },
+    tell({ loops, owner }) {
+      const small = loops.reduce((a, b, i) => b.arcs.length < loops[a].arcs.length ? i : a, 0);
+      const own = this.plan.dots.flatMap((_, d) => [0, 1, 2, 3].every(k => owner[d * 4 + k] === small) && this.on[d] !== undefined ? [this.things[this.on[d]].name] : []);
+      this.tally = { lines: loops.length, own: loops.length > 1 ? own : [] };
+    },
+    cut(list) {
+      if (this.query) this.query = '';
+      this.base = Uint8Array.from(this.base);
+      for (const j of list) this.base[j] ^= 1;
+      this.stale = false;
+      this.keep();
+      this.retie(list[list.length - 1]);
+    },
+    // Put the figure in the address, once the hand has stopped.
+    keep() {
+      this.changed = this.base.join('') !== this.fresh.join('');
+      this.code = this.changed ? Line.encode(this.plan, this.base) : '';
+      this.copied = false;
+      clearTimeout(this.saving);
+      this.saving = setTimeout(() => { if (this.floor && ['/', '/landing'].includes(this.$route.path)) this.$router.replace(this.where(this.$route.hash)); }, 260);
+    },
+    restore() { this.base = this.fresh; this.keep(); this.retie(); this.$refs.find.focus({ preventScroll: true }); this.$refs.find.blur(); },
+    async copy() {
+      await this.$router.replace(this.where(this.$route.hash));
+      try { await navigator.clipboard.writeText(location.href); this.copied = true; } catch { this.copied = false; }
+    },
+    // The same switches from the keyboard.
+    aim(j) {
+      this.aimed = j; this.floor.aim(j);
+      const { a, b } = this.joints[j], name = d => this.things[this.on[d]]?.name || 'an empty dot';
+      this.spoken = `${name(a)} and ${name(b)}: ${this.base[j] ? 'crossed' : 'apart'}`;
+    },
+    finger(e) {
+      const step = { ArrowRight:[1, 0], ArrowLeft:[-1, 0], ArrowDown:[0, 1], ArrowUp:[0, -1] }[e.key];
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); this.cut([this.aimed]); return this.aim(this.aimed); }
+      if (!step) return;
+      e.preventDefault(); e.stopPropagation();
+      const here = this.joints[this.aimed];
+      let best = -1, least = Infinity;
+      this.joints.forEach((q, j) => {
+        const ahead = (q.x - here.x) * step[0] + (q.y - here.y) * step[1], aside = Math.abs((q.x - here.x) * step[1]) + Math.abs((q.y - here.y) * step[0]);
+        if (ahead > .1 && aside <= ahead + .01 && ahead + aside * 1.5 < least) { least = ahead + aside * 1.5; best = j; }
+      });
+      if (best >= 0) this.aim(best);
+    },
     leave() { this.go(this.thing?.region ? '#path-' + this.thing.region : ''); },
     // Everything on the floor has an address, so Back and links from other pages work.
     arrive() {
       const hash = decodeURIComponent(this.$route.hash), along = this.along || 0;
-      this.along = 0; this.step = 0;
+      this.along = 0; this.step = 0; this.preview = '';
       const path = paths.find(p => hash === '#path-' + p.id), i = this.things.findIndex(t => t.hash === hash);
-      if (path) { this.place = path; this.floor.enter(path.id); }
-      else if (i >= 0) { this.place = this.things[i]; this.floor.open(this.at[i], along); }
+      if (path) { this.stroll = false; this.place = path; this.query = ''; this.retie(); this.floor.enter(path.id); }
+      else if (i >= 0) { this.place = this.things[i]; this.query = ''; this.retie(); this.floor.open(this.at[i], along); }
       else {
-        this.place = null; this.floor.whole();
+        this.stroll = false; this.place = null; this.retie(); this.floor.whole();
         if (hash === '#projects') { this.lit = this.things.flatMap((t, i) => t.kind === 'project' ? [i] : []); this.light(); return; }
       }
       this.lit = null; this.light();
       this.$nextTick(() => { if (this.place) this.$refs.panel?.scrollTo(0, 0); });
     },
+    // From the whole floor, or the middle, the walk follows the visitor's own
+    // line. Inside a region it goes round that region's loop.
     walk(by) {
-      const order = this.floor.tour.order, own = this.region && new Set(this.members(this.region.id).map(t => this.at[this.things.indexOf(t)]));
-      const from = this.thing ? order.indexOf(this.at[this.things.indexOf(this.thing)]) : own ? order.findIndex(d => own.has(d)) - 1 : 0;
-      let k = from;
-      do k = (k + by + order.length) % order.length; while (this.on[order[k]] === undefined);
+      if (!this.region) this.stroll = true;
+      const inside = this.region && !this.thing;
+      let dot = this.at[this.thing ? this.things.indexOf(this.thing) : inside ? this.things.indexOf(this.members(this.region.id)[0]) : 0];
+      if (!inside) do dot = this.floor.next(dot, by); while (this.on[dot] === undefined);
       this.along = this.thing ? by : 0;
-      this.go(this.things[this.on[order[k]]].hash);
+      this.go(this.things[this.on[dot]].hash);
     },
     light() {
-      const list = this.found || this.lit || (this.under ? this.things.flatMap((t, i) => t.region === this.under.id ? [i] : []) : null);
-      this.floor.light(list && list.map(i => this.at[i]));
+      const list = this.found || this.lit || (this.region && !this.stroll ? this.things.flatMap((t, i) => t.region === this.region.id ? [i] : []) : null)
+        || (this.under ? this.things.flatMap((t, i) => t.region === this.under.id ? [i] : []) : null);
+      this.floor.light(list && list.map(i => this.at[i]), !this.found && !this.lit && !this.region && !this.preview);
     },
+    ask(id) { if (this.home && !this.place) { this.preview = id; this.retie(); this.light(); } },
     first() { if (this.found?.length) { const t = this.things[this.found[0]]; this.query = ''; this.$refs.find.blur(); this.go(t.hash); } },
     pick(dot, out) {
       if (out) return this.place && this.go('');
@@ -2204,29 +2303,46 @@ const ProjectsIndex = {
       else if (e.key === 'ArrowRight' && this.place) { e.preventDefault(); this.walk(1); }
       else if (e.key === 'ArrowLeft' && this.thing) { e.preventDefault(); this.walk(-1); }
     },
-    again() { this.drawn++; this.lay(); },
+    again() { this.drawn++; this.stale = false; this.base = this.fresh = this.daily().crossed; this.keep(); this.retie(); },
     // The dots never move. The line round them is new each day, from the date.
-    lay() {
-      this.floor?.stop();
-      const stage = this.$refs.stage, cells = [];
-      this.things.forEach((t, i) => { cells[this.at[i]] = t; });
+    daily() {
       const figure = Line.weave(this.today + (this.drawn > 1 ? ' ' + this.drawn : ''), 0, this.plan);
       this.whole = Line.svg(figure, 'evergreen');
+      return figure;
+    },
+    read() {
+      const line = this.$route.query.line, crossed = line && Line.decode(this.plan, line);
+      this.stale = !!line && !crossed;
+      return crossed || this.fresh;
+    },
+    lay() {
+      const stage = this.$refs.stage, cells = [];
+      this.things.forEach((t, i) => { cells[this.at[i]] = t; });
+      this.fresh = this.daily().crossed;
+      this.base = this.read();
+      this.changed = this.base !== this.fresh;
+      this.code = this.changed ? Line.encode(this.plan, this.base) : '';
+      this.shown = this.base.join('');
+      const figure = Line.tie(this.plan, this.base);
+      this.tell(figure);
       this.floor = Floor.mount(stage, {
         figure, cells, regions: paths.map(p => p.id),
         signs: paths.map((p, i) => ({ el: this.$refs.signs[i], region: p.id })),
         inset: () => {
           const w = stage.clientWidth, h = stage.clientHeight, narrow = w <= 820;
           if (this.place) return narrow ? { left:0, right:0, top:70, bottom:h * .46 } : { left:0, right:Math.min(460, w * .36), top:82, bottom:0 };
-          return narrow ? { left:8, right:8, top:h * .3, bottom:128 } : { left:w * (w < 1200 ? .41 : .35), right:Math.max(104, w * .08), top:112, bottom:50 };
+          if (narrow) return { left:10, right:10, top:214, bottom:206 };
+          // The words sit in the corners the drawing leaves empty.
+          return w < 1200 ? { left:w * .3, right:96, top:104, bottom:58 } : { left:0, right:0, top:100, bottom:52 };
         },
         onmove: ({ visible, label, home }) => { this.visible = visible; this.label = label; this.home = home; },
         onhover: dot => { this.near = dot >= 0 ? this.on[dot] : -1; this.light(); },
-        onpick: this.pick
+        onpick: this.pick,
+        oncut: this.cut
       });
     }
   },
-  created() { this.floor = null; this.lit = null; this.along = 0; },
+  created() { this.floor = null; this.lit = null; this.along = 0; this.stroll = false; this.aimed = 0; this.shown = ''; },
   mounted() {
     this.today = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
     const index = Object.fromEntries(this.things.map((t, i) => [t.id, i])), links = [];
@@ -2235,6 +2351,7 @@ const ProjectsIndex = {
     for (const n of allNotes()) for (const id of n.relatedNotes || []) link(n.id, id);
     for (const [name, [next]] of Object.entries(projectStories)) link(name, next);
     this.plan = Object.freeze(Floor.ground(this.things.length));
+    this.joints = Line.joints(this.plan).list;
     this.at = Floor.settle(this.plan, this.things, paths.map(p => p.id), links);
     this.on = []; this.at.forEach((dot, i) => { this.on[dot] = i; });
     this.lay();
@@ -2245,36 +2362,53 @@ const ProjectsIndex = {
   watch: {
     '$route.hash'() { if (['/', '/landing'].includes(this.$route.path)) this.arrive(); },
     '$root.dark'() { this.$nextTick(() => this.floor.recolour()); },
-    query() { this.light(); }
+    // Back and Forward, or a pasted address, can bring a different figure.
+    '$route.query.line'(line) {
+      if ((line || '') === this.code || !['/', '/landing'].includes(this.$route.path)) return;
+      this.base = this.read(); this.changed = this.base !== this.fresh; this.code = this.changed ? line : ''; this.retie();
+    },
+    query() {
+      this.light();
+      clearTimeout(this.asking);
+      this.asking = setTimeout(() => { if (this.floor && !this.place) this.retie(); }, 140);
+    }
   },
-  beforeUnmount() { this.floor.stop(); removeEventListener('keydown', this.key); },
+  beforeUnmount() { this.floor.stop(); this.floor = null; clearTimeout(this.saving); clearTimeout(this.asking); removeEventListener('keydown', this.key); },
   template: `
-<div class="land" ref="stage" :class="{ within: place, roaming: !home && !place, searching: found }">
+<div class="land" ref="stage" :class="{ within: place, whole: home && !place, roaming: !home && !place, searching: found }">
   <canvas class="solid" aria-hidden="true"></canvas><canvas class="flour" aria-hidden="true"></canvas>
   <div class="world" aria-hidden="true">
     <template v-if="ready"><div v-for="d in visible" :key="d" class="plot" :class="{ hidden: place && !region && things[on[d]]!==thing, open: thing && things[on[d]]===thing, away: place && things[on[d]]!==thing && things[on[d]]?.region!==region?.id }" :style="{ left:(plan.dots[d][0]+1)*480+'px', top:(plan.dots[d][1]+1)*480+'px' }">
       <template v-if="things[on[d]]?.kind==='note'"><div class="art kolam" v-html="figure(things[on[d]].id)"></div><b>{{things[on[d]].name}}</b></template>
+      <ModelView v-else-if="thing && things[on[d]]===thing && models[thing.id]" :key="thing.id" :name="thing.id"></ModelView>
       <template v-else-if="things[on[d]]?.kind==='project'"><div class="art" :key="thing===things[on[d]]?step:1" v-html="scene(things[on[d]].id, thing===things[on[d]]?step:1)"></div><b>{{things[on[d]].name}}</b></template>
       <div v-else-if="things[on[d]]" class="art kolam" v-html="whole"></div>
     </div></template>
   </div>
   <div class="over"><SiteBar></SiteBar></div>
   <div class="signs" :class="{ gone: !home }">
-    <button v-for="p in paths" ref="signs" :key="p.id" :class="{ on: under===p }" :tabindex="home?0:-1" @click="go('#path-'+p.id)" @mouseenter="lit=things.flatMap((t,i)=>t.region===p.id?[i]:[]); light()" @mouseleave="lit=null; light()">{{p.label}}</button>
+    <button v-for="p in paths" ref="signs" :key="p.id" :class="{ on: under===p }" :tabindex="home?0:-1" @click="go('#path-'+p.id)" @mouseenter="ask(p.id)" @mouseleave="ask('')" @focus="ask(p.id)" @blur="ask('')">{{p.label}}</button>
   </div>
   <button v-if="!home && !place" class="walkit out" @click="floor.whole()">The whole floor</button>
   <header class="hello" :inert="!!place || !home">
     <h1>lulzx</h1>
-    <div class="say" aria-live="polite">
-      <template v-if="found"><p class="role">{{found.length ? found.length + (found.length===1?' match':' matches') : 'Nothing by that name'}}</p><p class="lede" v-if="found.length">{{found.slice(0,4).map(i=>things[i].name).join(', ')}}{{found.length>4?' and more':''}}. Enter opens the first.</p><p class="lede" v-else>Try a language, a tool or a subject.</p></template>
-      <template v-else-if="under"><p class="role">{{under.question}}</p><p class="lede">{{habitats[under.id][0]}}. {{members(under.id).length}} things live here.</p></template>
-      <template v-else><p class="role">Frontier systems researcher</p><p class="lede">I build small, focused tools and systems with a bias towards clarity, performance and control. Minimal by default. Auditable from source.</p></template>
-    </div>
+    <p class="role">Frontier systems researcher</p>
+    <p class="lede">I build small, focused tools and systems with a bias towards clarity, performance and control. Minimal by default. Auditable from source.</p>
   </header>
+  <div class="switches" ref="switches" tabindex="0" role="application" :inert="!!place || !home" aria-label="The line. Arrow keys move between crossings, Space throws one." @focus="aim(aimed)" @blur="floor.aim(-1)" @keydown="finger"></div>
+  <p class="unseen" aria-live="polite">{{spoken}}</p>
   <div class="ways" :inert="!!place || !home">
-    <input ref="find" type="search" v-model="query" placeholder="Find something" aria-label="Find a note or project" @keydown.enter="first">
-    <div><button class="walkit" @click="walk(1)">Walk the line</button><button class="textual" @click="again">Draw another</button></div>
-    <p>{{today}}. One line around {{count.notes}} notes and {{count.projects}} projects.</p>
+    <input ref="find" type="search" v-model="query" placeholder="Ask for something" aria-label="Find notes and projects" autocomplete="off" spellcheck="false" @keydown.enter="first">
+    <div v-if="found" class="found" aria-live="polite">
+      <p v-if="found.length"><b>{{found.length}} {{found.length===1?'match':'matches'}}, tied in {{tied}} {{tied===1?'loop':'loops'}}.</b> {{found.slice(0,4).map(i=>things[i].name).join(', ')}}{{found.length>4?' and more':''}}. Enter opens the first.</p>
+      <p v-else><b>Nothing by that name.</b> Try a language, a tool or a subject.</p>
+    </div>
+    <div v-else class="moves"><button class="walkit" @click="walk(1)">Walk the line</button><button class="textual" @click="again">Draw another</button></div>
+  </div>
+  <div class="tally" v-show="!found" :inert="!!place || !home">
+    <div v-if="under" class="asked"><h2>{{under.question}}</h2><p>{{habitats[under.id][0]}}. {{members(under.id).length}} things live here.</p></div>
+    <div :class="{ unseen: under }" aria-live="polite"><h2>{{counted}}</h2><p>{{detail}}</p></div>
+    <div v-if="changed && !under" class="moves"><button class="textual" @click="restore">Tie it back</button><button class="textual" @click="copy">{{copied?'Copied':'Copy this line'}}</button></div>
   </div>
   <div v-if="label && looking" class="tip" aria-hidden="true" :style="{ left:'clamp(120px, '+label.x+'px, calc(100% - 120px))', top:Math.max(118,label.y-Math.min(label.z*.44,150))+'px' }">{{looking.name}}</div>
   <aside v-if="place" ref="panel" class="panel" :key="region?region.id+(thing?'!':''):'me'" aria-live="polite">
@@ -2287,6 +2421,7 @@ const ProjectsIndex = {
         <a v-if="region.id==='life'" href="/gallery/">My travel scrapbook</a>
       </div>
       <div class="seeing"><h3>{{habitats[region.id][0]}}</h3><p>{{habitats[region.id][1]}}</p></div>
+      <p class="fine">{{members(region.id).length}} things live here. Pick one on the floor.</p>
       <nav class="here" :aria-label="'In '+region.label"><a v-for="t in members(region.id)" :key="t.id" :href="'/'+t.hash" @click.prevent="go(t.hash)" @mouseenter="floor.point(at[things.indexOf(t)])" @mouseleave="floor.point(-1)" @focus="floor.point(at[things.indexOf(t)])" @blur="floor.point(-1)">{{t.name}}</a></nav>
     </template>
     <template v-else-if="thing.kind==='note'">
@@ -2298,7 +2433,13 @@ const ProjectsIndex = {
     <template v-else-if="thing.kind==='project'">
       <h2>{{thing.name}}</h2>
       <p>{{thing.text}}</p>
-      <div class="seeing">
+      <div v-if="models[thing.id]" class="seeing model" :key="thing.id">
+        <h3>{{models[thing.id].title}}</h3>
+        <p>{{models[thing.id].say}}</p>
+        <ModelDesk :name="thing.id"></ModelDesk>
+        <p class="fine">A small model of {{thing.name}}, running in this page. {{models[thing.id].note}}</p>
+      </div>
+      <div v-else class="seeing">
         <h3>{{scripts[thing.id][0]}}</h3>
         <p class="caption">{{scripts[thing.id][1].split('|')[step]}}</p>
         <div class="steps" role="group" aria-label="Steps"><button v-for="n in 3" :key="n" :aria-pressed="step===n-1" :aria-label="'Step '+n" @click="step=n-1">{{n}}</button></div>
@@ -2312,7 +2453,7 @@ const ProjectsIndex = {
       <dl><template v-for="p in principles" :key="p.title"><dt>{{p.title}}</dt><dd>{{p.body.replace(/<br>/g,' ')}}</dd></template></dl>
       <p><router-link class="act" to="/contact">Write to me</router-link></p>
     </template>
-    <div class="line" role="group" aria-label="Along the line"><button @click="walk(-1)" v-if="thing">Back along the line</button><button @click="walk(1)">{{thing?'On along the line':'Walk the line from here'}}</button></div>
+    <div class="line" role="group" aria-label="Along the line"><button @click="walk(-1)" v-if="thing">Back along the line</button><button @click="walk(1)">{{thing?'On along the line':'Walk round it'}}</button></div>
   </aside>
 </div>`
 };
