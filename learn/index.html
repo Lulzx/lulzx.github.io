@@ -55,7 +55,7 @@
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.js"></script>
 <script src="/assets/line.js?v=887a3f47a8"></script>
-<script src="/assets/floor.js?v=d7585de523"></script>
+<script src="/assets/floor.js?v=1b1a02ae3e"></script>
 <script src="/assets/nature.js?v=7e0162dee0"></script>
 <link rel="stylesheet" href="/assets/line.css?v=80fc3c976c">
 </head>
@@ -2276,7 +2276,7 @@ const ProjectsIndex = {
     <div><button class="walkit" @click="walk(1)">Walk the line</button><button class="textual" @click="again">Draw another</button></div>
     <p>{{today}}. One line around {{count.notes}} notes and {{count.projects}} projects.</p>
   </div>
-  <div v-if="label && looking && !(home && looking.region && !found)" class="tip" aria-hidden="true" :style="{ left:'clamp(120px, '+label.x+'px, calc(100% - 120px))', top:Math.max(118,label.y-Math.min(label.z*.44,150))+'px' }">{{looking.name}}</div>
+  <div v-if="label && looking" class="tip" aria-hidden="true" :style="{ left:'clamp(120px, '+label.x+'px, calc(100% - 120px))', top:Math.max(118,label.y-Math.min(label.z*.44,150))+'px' }">{{looking.name}}</div>
   <aside v-if="place" ref="panel" class="panel" :key="region?region.id+(thing?'!':''):'me'" aria-live="polite">
     <button class="back" @click="leave">{{thing && region ? region.label : 'The whole floor'}}</button>
     <template v-if="!thing">

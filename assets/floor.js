@@ -378,6 +378,8 @@
       const full = floods.findLastIndex(f => f.grown === 1 && !f.leaving);
       floods = floods.filter((f, i) => i >= full && !(f.leaving && !f.grown));
       if (!still()) live(gap);
+      // The floor may have moved under a mouse that did not.
+      if (busy && resting && !points.size) hover(under(...resting));
       shapesUnder(now);
       const from = performance.now();
       if (busy || dirty) { grains(now); dirty = busy; }
@@ -439,11 +441,11 @@
 
     // ---- hands ----
     const points = new Map();
-    let drag = null, last = null;
+    let drag = null, last = null, resting = null; // where an idle mouse is
     const local = e => { const b = stage.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    // The nearest dot, gaps included, so there is always something under the pointer.
     function under(px, py) {
       const [x, y] = toWorld(px, py), i = Math.round(x) - 1, j = Math.round(y) - 1;
-      if (Math.abs(x - i - 1) + Math.abs(y - j - 1) > .8) return -1;
       const d = dots.findIndex(([a, b]) => a === i && b === j);
       return d >= 0 && cells[d] ? d : -1;
     }
@@ -463,6 +465,8 @@
     }
     function moved(e) {
       const [px, py] = local(e);
+      // The button can come up outside the page, where nobody tells us.
+      if (e.pointerType === 'mouse' && !e.buttons && points.has(e.pointerId)) { points.delete(e.pointerId); drag = null; stage.classList.remove('dragging'); }
       if (points.has(e.pointerId)) {
         const was = points.get(e.pointerId); points.set(e.pointerId, [px, py]);
         if (points.size === 2 && drag.pinch) {
@@ -477,7 +481,8 @@
         }
         return;
       }
-      if (e.pointerType !== 'mouse' || !e.target.closest('.world, canvas')) { last = null; return hover(-1); }
+      if (e.pointerType !== 'mouse' || !e.target.closest('.world, canvas')) { last = resting = null; return hover(-1); }
+      resting = [px, py];
       const top = floods[floods.length - 1];
       if (last && !still()) {
         const [wx, wy] = toWorld(px, py), mx = (wx - last[0]) * cam.z, my = (wy - last[1]) * cam.z;
@@ -514,7 +519,7 @@
       const step = e.deltaMode ? e.deltaY * 16 : e.deltaY;
       zoomAt(...local(e), cam.z * Math.exp(-Math.max(-90, Math.min(90, step)) * (e.ctrlKey ? .011 : .0032)));
     }
-    const leave = () => { last = null; if (!points.size) hover(-1); };
+    const leave = () => { last = resting = null; if (!points.size) hover(-1); };
     stage.addEventListener('pointerdown', down); stage.addEventListener('pointermove', moved);
     stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up); stage.addEventListener('pointerleave', leave);
     stage.addEventListener('wheel', wheel, { passive: false });
