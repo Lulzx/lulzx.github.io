@@ -1,79 +1,87 @@
 # Forecasting tomorrow’s electricity peak in 1,023 bytes
 
-I had one byte left.
+I used Astra 6.3 to see how much of an electricity forecast could fit in 1 KiB. Astra wrote the code, ran the experiments and checked the results.
 
-The Python file was 708 bytes. The weights took another 315. Together they take three weeks of hourly electricity readings from one meter and give me one number in kW. How much capacity should I plan for tomorrow?
+The final program takes 504 hourly readings from one meter and returns one number in kW. How much capacity should a scheduler set aside for tomorrow’s busiest hour?
 
-I started out trying to predict all 24 hours. I gave myself 1,024 bytes for the code and weights, and a 5% margin on the error of Chronos-3 Base, a 473 million parameter forecasting model. My best hourly model under the limit had 6.32% more error than Chronos.
-
-The [1,023-byte peak model and a script to run it](https://gist.github.com/Lulzx/c43ea2040c76241243aa9e197e60b871) are in this gist. The script includes a synthetic meter. Run it with your own readings and they stay on your machine.
+There’s one byte left. The [predictor in the gist](https://gist.github.com/Lulzx/c43ea2040c76241243aa9e197e60b871) takes 708 bytes of Python and 315 bytes of coefficients. Run the example and it prints `44.487171 kW`. The largest reading in the example is only 41.47 kW. Where did the extra three kilowatts come from?
 
 ## Where the peak went
 
-Imagine a machine that draws 100 kW for one hour every afternoon. On Monday it runs at two, on Tuesday at three, on Wednesday at four. The rest of the time it’s off.
+The original task was to forecast all 24 hours. The program had to fit in 1,024 bytes, beat copying last week and stay within 5% of the error of Chronos-3 Base, a forecasting model with 473 million parameters. The best hourly model that fit had 6.32% more error than Chronos.
 
-Take the median of those three days at two o’clock. Zero. At three, zero. At four, zero. The whole forecast is zero and you’ve got 23 of tomorrow’s 24 hours exactly right if the machine runs once again.
+There’s another problem with scoring one hour at a time. Imagine a machine that draws 100 kW for an hour every afternoon. On Monday it runs at two, on Tuesday at three, on Wednesday at four. The rest of the time it’s off.
 
-Now take the peak of each day first. You get 100, 100, 100.
+Take the median of those three days at two o’clock. Zero. At three, zero. At four, zero. Forecast zero all day and you’ll get 23 of tomorrow’s 24 hours exactly right if the machine runs once again.
 
-That was the part of the experiment I wanted to keep. Moving `max()` changes the question. I still have no idea when to turn the machine on. I know how much room to leave for it.
+Now take the peak of each day first. You get 100, 100, 100. You can plan for the load even if you have no idea when the machine will start.
 
 ## What a miss costs
 
-I picked a price for being wrong. A kW short costs nine times as much as a spare kW. If tomorrow’s peak is 100, a forecast of 99 costs the same as a forecast of 109. That was my assumption for the experiment. I’d want the operator’s numbers before putting this on a real site.
+For the peak experiment, a kW short costs nine times as much as a spare kW. If tomorrow’s peak is 100, a forecast of 99 costs the same as a forecast of 109.
 
 ```
 error = actual_peak - forecast
 loss = max(0.9 * error, -0.1 * error)
 ```
 
-The forecast that minimizes that loss is the 90th percentile of tomorrow’s peak. I used the highest hourly mean in the day. A ten-second spike can disappear into an hourly mean.
+That’s pinball loss. The forecast that minimizes it is the 90th percentile of tomorrow’s peak. In a well-calibrated forecast, demand will exceed that number about one day in ten. An operator with different costs would want a different percentile.
 
-The first program worth beating was one line.
+## How the 1,023 bytes work
 
-```
-return x[-168:].max()
-```
+The gist includes a synthetic meter. It draws more power on weekdays, less on weekends, and a little more each day. The last reading ends at midnight on Sunday. Here’s how the program gets a number for Monday.
 
-Take the biggest reading from the last seven days. It came up short on 11.9% of days. Copying the peak from the same weekday last week came up short on 46.2%. I could get surprisingly close to the miss rate I wanted with one slice and a maximum. I was still paying for all the capacity I’d set aside and never used.
+**Measure a typical change.** Compare every reading with the one 168 hours earlier and average the absolute differences. In the example, that’s 1.40 kW. The program divides the readings by this number so the same coefficients can work on sites of different sizes.
 
-## What fit
+**Start with the average peak.** Reshape the readings into 21 rows of 24. Take the largest value in each row. In the original units, the average of those 21 peaks is 32.76 kW. Six quiet weekend days pull it down. The last three Mondays peaked at 37.87, 39.27 and 40.67 kW.
 
-I reshaped the 504 readings into 21 rows of 24. That gave me 21 daily peaks, seven recent ones and three for the weekday I was about to forecast. I used PySR to search for a formula over those numbers, the daily averages and a few other quantities I could compute from the same array.
+**Estimate how far Monday might depart from that average.** Astra used PySR to search for an equation that combines recent peaks, peaks on the same weekday and daily averages. The equation can use a rising weekday peak without treating a quiet Sunday as a reason to expect a quiet Monday. The equation and a few rules took 525 bytes. They missed the 5% target.
 
-One detail in the file looks odd. I count how many of the last 72 readings match the same hour a week earlier *exactly*. On some meters whole runs of readings repeated, down to the last decimal place. If more than 36 match, I copy last week’s peak. I only count positive readings. Otherwise a machine that spends most of the day off gets a lot of votes for free.
-
-The formula and the rules took 525 bytes. They still missed the error target.
-
-I had room for a dot product. I put 63 numbers in an array called `f`, including the formula’s estimate `y` and the highest peak for the same weekday `a`. Then I made four more copies with a little arithmetic on each.
+**Learn a correction.** The final version keeps the equation’s estimate as one of 63 numbers in an array called `f`. Others include the 21 daily peak deviations, the 21 daily average deviations and how unusual the last three hours were. These are the five groups of terms in the last line of the program.
 
 ```
 np.r_[f, T(f), abs(f), abs(f-y), abs(f-a)]
 ```
 
-`T` is `np.tanh`. It keeps a large value from growing past one in either direction. The last two groups measure how far each number sits from the two estimates. I fit one coefficient per term using the same nine-to-one cost, then rounded the coefficients to signed eight-bit integers. Five groups of 63. That’s where the 315 bytes went.
+`T` is `tanh`, which squeezes values into the range from −1 to 1. The last two groups measure distances from the equation’s estimate `y` and the largest same-weekday peak deviation `a`. Five groups of 63 give 315 terms. Training fits a coefficient to each term using the nine-to-one cost. Each coefficient gets one signed byte.
+
+At forecast time the program multiplies each term by its coefficient, adds the products and restores the scale. On the synthetic meter that correction comes to 11.73 kW.
+
+```
+Average daily peak    32.76 kW
+Learned correction   +11.73 kW
+Monday forecast       44.49 kW
+```
+
+That’s why the forecast can exceed every value in the input. The program adds a correction to an average. Nothing caps the result at last week’s maximum.
+
+## When it skips the equation
+
+On some meters, whole runs of readings repeated down to the last decimal place. The program checks the last 72 hours. If more than 36 positive readings match the same hour a week earlier exactly, it copies the peak from the same weekday last week. Counting zeros would give a machine that spends most of the day off a lot of votes for free.
+
+It also copies last week when the weekly change is zero, which avoids dividing by zero. If neither rule applies and the first two weeks are all zeros, it uses the last reading.
 
 ## The score
 
-I scored 10,166 forecasts across 367 meters in the UCI electricity data, from November 6 to December 3, 2014. I divided each day’s loss by the mean absolute difference between readings a week apart in that meter’s history, averaged the days for each meter, then averaged the meters. Otherwise a handful of large sites could decide the result.
+Astra evaluated 10,166 forecasts across 367 meters in the UCI electricity data from November 6 to December 3, 2014. The score divides each loss by that meter’s typical weekly change, then averages days within each meter and meters equally. Lower is better.
 
 ```
 Same weekday last week     0.5615
 Maximum of the last 7 days 0.2780
 Formula and rules          0.2302
 Chronos-3 Base, daily q90  0.2255
-My 1,023 bytes             0.2144
+1,023-byte model           0.2144
 Chronos-3 Base, hourly q90 0.2108
 ```
 
-I asked Chronos for the 90th percentile of the daily peak directly. I also asked for the 90th percentile at each hour and took the biggest one. The second version scored better here. Against that one my loss was **1.72% higher**. All three fits of the little model stayed inside the 5% margin when I resampled meters and again when I resampled days.
+Chronos can estimate the 90th percentile of the daily peak directly. Taking its 90th percentile at each hour and choosing the largest one scored better here. The little model’s loss was **1.72% higher** than that stronger result. All three fits stayed within the 5% margin under resampling by meter and by day.
 
-The miss rates looked almost identical. Mine came up short on 8.7% of days, Chronos on 8.8%. The bills would look different. Counting zero on days with no shortfall, mine averaged 1.62 kW short against 3.21. I paid for that with more spare capacity, 89 kW on average against 72. Those raw averages are sensitive to the biggest sites.
+The little model came up short on 8.7% of days, Chronos on 8.8%. The size of the misses tells a different story. Counting zero on days with no shortfall, the little model averaged 1.62 kW short against 3.21. It also left more capacity unused, 89 kW on average against 72. A few large sites have a lot of influence on those raw averages.
 
-## What I left out
+## What the byte count leaves out
 
-I used the same 28 validation days to compare designs and pick a fit. I haven’t scored this model on the final 28 days. I’d also like to try a meter where the previous week never repeats down to the decimal.
+These are validation scores. The same 28 days helped choose the design and the fit. The final 28 days remain unscored for this model. The peak is the largest hourly mean, so a ten-second spike can disappear into it.
 
-The byte count leaves out Python, NumPy, the runner and the memory needed to do the calculation. I can run it locally with no network and no GPU. I haven’t put it on a microcontroller.
+The [example and runner](https://gist.github.com/Lulzx/c43ea2040c76241243aa9e197e60b871) work locally with Python and NumPy. The byte count leaves out both, along with the runner and working memory. There’s no microcontroller benchmark yet.
 
-Even the input is bigger than the program. Keep the 504 readings as 32-bit floats and they take 2,016 bytes.
+Even the input is bigger than the program. Keep 504 readings as 32-bit floats and they take 2,016 bytes.
