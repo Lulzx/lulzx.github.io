@@ -195,6 +195,12 @@
   <p>The turning point was a security audit. I had to explain every dependency. Why do we need this? What does it do? Can we trust the maintainer? I could not answer for half of them. I had installed packages I had never read a single line of.</p>
 </article>
 <article class="ssr-note">
+  <h3><a href="/learn/electricity-peak">Forecasting tomorrow’s electricity peak in 1,023 bytes</a></h3>
+  <p>I had one byte left.</p>
+  <p>The Python file was 708 bytes. The weights took another 315. Together they take three weeks of hourly electricity readings from one meter and give me one number in kW. How much capacity should I plan for tomorrow?</p>
+  <p>I started out trying to predict all 24 hours. I gave myself 1,024 bytes for the code and weights, and a 5% margin on the error of Chronos-3 Base, a 473 million parameter forecasting model. My best hourly model under the limit had 6.32% more error than Chronos.</p>
+</article>
+<article class="ssr-note">
   <h3><a href="/learn/fail-loudly">Crash, don't hide</a></h3>
   <p>The worst bugs are the ones that do not crash.</p>
   <p>A null pointer exception at 3am is annoying but simple. I get a stack trace. I find the line. I fix it. A function that silently returns wrong data can run for weeks before anyone notices. By then the damage is in the database, in the cache, in the emails we already sent. The original lie is gone. I am debugging a neighborhood.</p>
@@ -379,6 +385,52 @@ function fmtDate(s) {
 }
 // Notes data store
 const notesData = {
+    'electricity-peak': {
+        title: 'Forecasting tomorrow’s electricity peak in 1,023 bytes',
+        stage: 'seed',
+        planted: '2026-12',
+        tended: '2026-12',
+        words: ['computation', 'verifiable'],
+        relatedNotes: ['weight-space-mnist', 'minimal-software', 'the-100-line-rule'],
+        content: `<p>I had one byte left.</p>
+<p>The Python file was 708 bytes. The weights took another 315. Together they take three weeks of hourly electricity readings from one meter and give me one number in kW. How much capacity should I plan for tomorrow?</p>
+<p>I started out trying to predict all 24 hours. I gave myself 1,024 bytes for the code and weights, and a 5% margin on the error of Chronos-3 Base, a 473 million parameter forecasting model. My best hourly model under the limit had 6.32% more error than Chronos.</p>
+<p>The <a href="https://gist.github.com/Lulzx/c43ea2040c76241243aa9e197e60b871">1,023-byte peak model and a script to run it</a> are in this gist. The script includes a synthetic meter. Run it with your own readings and they stay on your machine.</p>
+<h2>Where the peak went</h2>
+<p>Imagine a machine that draws 100 kW for one hour every afternoon. On Monday it runs at two, on Tuesday at three, on Wednesday at four. The rest of the time it’s off.</p>
+<p>Take the median of those three days at two o’clock. Zero. At three, zero. At four, zero. The whole forecast is zero and you’ve got 23 of tomorrow’s 24 hours exactly right if the machine runs once again.</p>
+<p>Now take the peak of each day first. You get 100, 100, 100.</p>
+<p>That was the part of the experiment I wanted to keep. Moving <code>max()</code> changes the question. I still have no idea when to turn the machine on. I know how much room to leave for it.</p>
+<h2>What a miss costs</h2>
+<p>I picked a price for being wrong. A kW short costs nine times as much as a spare kW. If tomorrow’s peak is 100, a forecast of 99 costs the same as a forecast of 109. That was my assumption for the experiment. I’d want the operator’s numbers before putting this on a real site.</p>
+<pre><code>error = actual_peak - forecast
+loss = max(0.9 * error, -0.1 * error)</code></pre>
+<p>The forecast that minimizes that loss is the 90th percentile of tomorrow’s peak. I used the highest hourly mean in the day. A ten-second spike can disappear into an hourly mean.</p>
+<p>The first program worth beating was one line.</p>
+<pre><code>return x[-168:].max()</code></pre>
+<p>Take the biggest reading from the last seven days. It came up short on 11.9% of days. Copying the peak from the same weekday last week came up short on 46.2%. I could get surprisingly close to the miss rate I wanted with one slice and a maximum. I was still paying for all the capacity I’d set aside and never used.</p>
+<h2>What fit</h2>
+<p>I reshaped the 504 readings into 21 rows of 24. That gave me 21 daily peaks, seven recent ones and three for the weekday I was about to forecast. I used PySR to search for a formula over those numbers, the daily averages and a few other quantities I could compute from the same array.</p>
+<p>One detail in the file looks odd. I count how many of the last 72 readings match the same hour a week earlier <em>exactly</em>. On some meters whole runs of readings repeated, down to the last decimal place. If more than 36 match, I copy last week’s peak. I only count positive readings. Otherwise a machine that spends most of the day off gets a lot of votes for free.</p>
+<p>The formula and the rules took 525 bytes. They still missed the error target.</p>
+<p>I had room for a dot product. I put 63 numbers in an array called <code>f</code>, including the formula’s estimate <code>y</code> and the highest peak for the same weekday <code>a</code>. Then I made four more copies with a little arithmetic on each.</p>
+<pre><code>np.r_[f, T(f), abs(f), abs(f-y), abs(f-a)]</code></pre>
+<p><code>T</code> is <code>np.tanh</code>. It keeps a large value from growing past one in either direction. The last two groups measure how far each number sits from the two estimates. I fit one coefficient per term using the same nine-to-one cost, then rounded the coefficients to signed eight-bit integers. Five groups of 63. That’s where the 315 bytes went.</p>
+<h2>The score</h2>
+<p>I scored 10,166 forecasts across 367 meters in the UCI electricity data, from November 6 to December 3, 2014. I divided each day’s loss by the mean absolute difference between readings a week apart in that meter’s history, averaged the days for each meter, then averaged the meters. Otherwise a handful of large sites could decide the result.</p>
+<pre><code>Same weekday last week     0.5615
+Maximum of the last 7 days 0.2780
+Formula and rules          0.2302
+Chronos-3 Base, daily q90  0.2255
+My 1,023 bytes             0.2144
+Chronos-3 Base, hourly q90 0.2108</code></pre>
+<p>I asked Chronos for the 90th percentile of the daily peak directly. I also asked for the 90th percentile at each hour and took the biggest one. The second version scored better here. Against that one my loss was <strong>1.72% higher</strong>. All three fits of the little model stayed inside the 5% margin when I resampled meters and again when I resampled days.</p>
+<p>The miss rates looked almost identical. Mine came up short on 8.7% of days, Chronos on 8.8%. The bills would look different. Counting zero on days with no shortfall, mine averaged 1.62 kW short against 3.21. I paid for that with more spare capacity, 89 kW on average against 72. Those raw averages are sensitive to the biggest sites.</p>
+<h2>What I left out</h2>
+<p>I used the same 28 validation days to compare designs and pick a fit. I haven’t scored this model on the final 28 days. I’d also like to try a meter where the previous week never repeats down to the decimal.</p>
+<p>The byte count leaves out Python, NumPy, the runner and the memory needed to do the calculation. I can run it locally with no network and no GPU. I haven’t put it on a microcontroller.</p>
+<p>Even the input is bigger than the program. Keep the 504 readings as 32-bit floats and they take 2,016 bytes.</p>`
+    },
     'weight-space-mnist': {
         title: '97% on MNIST without training',
         stage: 'seed',
@@ -1767,7 +1819,7 @@ const paths = [
    'bendc sectorc WrenJIT','read-the-source types-are-docs naming api-first rust-changed-my-brain',8],
   ['models','Learning','Can I write the weights by hand?',
    'I wrote every weight in a digit recognizer. When it got a digit wrong I could go back to the shape I’d described badly. In nn.zig I can follow the other route and watch training change the weights.',
-   'nn.zig nabla','weight-space-mnist learn-by-building debugging',10],
+   'nn.zig nabla','electricity-peak weight-space-mnist learn-by-building debugging',10],
   ['storage','Data','Where did the time go?',
    'A version string only needs parsing once. A PDF already has its bytes in a file. Before I speed up a loop I like to see which trips through it I can skip.',
    'zpdf zs3 walsync','semver-30x-faster cache-everything speed-is-a-feature one-vps boring-tech',8],
